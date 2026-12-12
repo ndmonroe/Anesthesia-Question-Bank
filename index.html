@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Board Review</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5f74">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1d2327; --muted:#69737a; --line:#e3e1dc;
+  --accent:#1f5f74; --accent-ink:#ffffff; --accent-soft:#e3eff2;
+  --ok:#1f7a4d; --ok-soft:#e2f3ea; --bad:#b3362f; --bad-soft:#fbe7e5; --flag:#c27c0e; --flag-soft:#fbf0dc;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 10px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121517; --card:#1b2023; --ink:#e7eaec; --muted:#9aa4aa; --line:#2b3236;
+    --accent:#5fb3c9; --accent-ink:#0d1a1f; --accent-soft:#1d3138;
+    --ok:#4cc38a; --ok-soft:#173326; --bad:#ef7b72; --bad-soft:#3a1d1b; --flag:#f0b44c; --flag-soft:#3a2d14;
+    --shadow:none;
+  }
+  .fig img{background:#fff}
+  img.inl{background:#fff;border-radius:2px}
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:780px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:22px;line-height:1.25;margin:6px 0 2px;letter-spacing:-.01em}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 0 10px;font-weight:600}
+.sub{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px}
+.spacer{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted);line-height:1.3;display:block;margin-top:4px}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .c{background:var(--ok)} .bar .w{background:var(--bad)}
+.chlist{display:flex;flex-direction:column}
+.ch{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer;user-select:none}
+.ch:first-child{border-top:0}
+.ch input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.ch .t{flex:1;min-width:0}
+.ch .n{font-size:15px;font-weight:550}
+.ch .m{font-size:12.5px;color:var(--muted);margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:8px;font-size:14px;white-space:nowrap;min-width:0}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600;color:var(--accent)}
+.seg button:disabled{opacity:.4;cursor:default}
+.field{margin-top:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.btn{border:1px solid var(--line);background:var(--card);padding:10px 14px;border-radius:11px;font-size:15px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.primary:disabled{opacity:.45;cursor:default}
+.btn.big{width:100%;padding:14px;font-size:16px;margin-top:16px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--accent);padding:8px 10px}
+.btn.small{padding:6px 10px;font-size:13.5px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.resume{display:flex;align-items:center;gap:12px;border-color:var(--accent);background:var(--accent-soft)}
+/* quiz */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{max-width:780px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+.top .pos{font-weight:600;font-variant-numeric:tabular-nums}
+.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;font-size:14px;line-height:1}
+.iconbtn.on{background:var(--flag-soft);border-color:var(--flag);color:var(--flag)}
+.meta{font-size:12.5px;color:var(--muted);margin:4px 0 12px}
+.groupbox{background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.groupbox .gl{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:700;margin-bottom:4px}
+.stem{font-size:17px;line-height:1.6}
+.stem p{margin:0 0 10px}
+.fig{margin:12px 0;text-align:center}
+.fig img{max-width:100%;height:auto;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.credit{font-size:11.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.4}
+img.inl{height:1.15em;vertical-align:-0.2em;margin:0 1px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.opt{display:flex;align-items:stretch;border:1.5px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden;transition:border-color .12s}
+.opt .main{flex:1;display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:transparent;padding:12px 12px;min-height:50px}
+.opt .L{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted)}
+.opt .tx{padding-top:2px}
+.opt .x{flex:none;border:0;border-left:1px solid var(--line);background:transparent;width:44px;color:var(--muted);font-size:15px}
+.opt.sel{border-color:var(--accent)} .opt.sel .L{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.struck .tx{text-decoration:line-through;opacity:.45}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.right .L{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)} .opt.wrong .L{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.locked .main{cursor:default}
+.verdict{margin-top:16px;padding:12px 14px;border-radius:12px;font-weight:600}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)} .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.verdict .h{font-weight:400;color:var(--muted);font-size:13.5px;margin-top:2px}
+.exp{margin-top:14px}
+.exp h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.exp p{margin:0 0 12px}
+.exp p.s{font-size:12.5px;color:var(--muted)}
+.exp p.h{font-weight:650;font-size:14.5px;margin-top:4px}
+.exp .shared{border-top:1px dashed var(--line);padding-top:12px;margin-top:6px}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bottom .in{max-width:780px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bottom .btn{flex:1}
+.bottom .btn.narrow{flex:0 0 auto}
+/* palette */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .panel{background:var(--card);width:100%;max-width:780px;max-height:75vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:7px;margin-top:12px}
+.pal button{border:1.5px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 0;font-variant-numeric:tabular-nums;font-size:14px;position:relative}
+.pal button.ans{background:var(--accent-soft);border-color:var(--accent)}
+.pal button.c{background:var(--ok-soft);border-color:var(--ok)}
+.pal button.w{background:var(--bad-soft);border-color:var(--bad)}
+.pal button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.pal button.f::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--flag)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* zoom */
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:50px 8px 20px}
+.zoom img{max-width:none;width:auto;background:#fff;border-radius:4px}
+.zoom .close{position:fixed;top:10px;right:12px;background:#fff;color:#000;border:0;border-radius:20px;padding:8px 14px;font-weight:600}
+/* results + browse */
+.score{display:flex;align-items:center;gap:18px}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center;flex:none}
+.ring b{background:var(--card);width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-variant-numeric:tabular-nums}
+.qlist{display:flex;flex-direction:column}
+.qi{display:flex;gap:10px;align-items:flex-start;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;width:100%}
+.qi:first-child{border-top:0}
+.qi .num{flex:none;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;width:44px;padding-top:1px}
+.qi .sn{flex:1;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--line)}
+.dot.c{background:var(--ok)} .dot.w{background:var(--bad)}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+select.sel{padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;width:100%}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.kbd{display:none}
+@media (hover:hover) and (pointer:fine){.kbd{display:block}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;z-index:40}
+/* loading */
+.drop{display:block;border:2px dashed var(--accent);border-radius:16px;padding:26px 18px;text-align:center;background:var(--accent-soft);cursor:pointer;margin-top:18px}
+.drop b{display:block;font-size:19px;color:var(--accent);margin-bottom:4px}
+/* listening bar */
+.lbar{max-width:780px;margin:0 auto;padding:0 16px 10px}
+.lbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:12px;min-height:46px;font-weight:650;font-size:15.5px}
+.lon{display:flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:6px 6px 6px 12px}
+.lon .st{flex:1;font-weight:650;font-size:15px;display:flex;align-items:center;gap:8px;min-width:0}
+.lon .st span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lon button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:9px;min-width:44px;min-height:40px;font-size:15px;padding:0 10px}
+.lon .dotlive{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none;opacity:.5}
+.lon.speaking .dotlive,.lon.hearing .dotlive{animation:blink 1.1s ease-in-out infinite;opacity:1}
+.lon.hearing{background:var(--ok)}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.heard{font-size:13.5px;color:var(--muted);min-height:1.2em;margin:6px 2px 0}
+/* parts */
+.chap{border-top:1px solid var(--line)}
+.chap:first-child{border-top:0}
+.chap summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:baseline;padding:12px 2px;font-weight:600}
+.chap summary::-webkit-details-marker{display:none}
+.chap summary .n{color:var(--accent);width:1.8em;flex:none;font-variant-numeric:tabular-nums}
+.chap summary .c{margin-left:auto;font-weight:400;font-size:13px;color:var(--muted);white-space:nowrap}
+.part{display:flex;align-items:center;gap:12px;padding:8px 2px 8px 2.4em}
+.part .t{flex:1;min-width:0}
+.part .s{font-size:13.5px;color:var(--muted)}
+.part .done{color:var(--accent);font-weight:600}
+.play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:15px}
+.linkbtn{border:0;background:none;color:var(--accent);padding:4px 0;font-size:13.5px;text-decoration:underline}
+.cont{display:flex;align-items:center;gap:12px;border-color:var(--accent)}
+.cont .t{flex:1;min-width:0}
+details.settings summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.settings summary::-webkit-details-marker{display:none}
+details.settings summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+details.settings[open] summary::after{content:"▴"}
+.voice{background:var(--bg);border-radius:10px;padding:9px 12px;font-size:13.5px;margin-top:12px}
+.hyb{display:inline-block;margin:-6px 0 12px;background:var(--flag-soft);color:var(--flag);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:650}
+.hyline{margin-top:10px;font-size:14px;color:var(--flag);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 11px;font-size:13.5px;min-height:36px}
+.chip span{color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.on{background:var(--flag-soft);border-color:var(--flag);color:var(--flag);font-weight:650}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+<input type="file" id="bankFile" accept=".html,.htm,text/html" style="display:none">
+<script>
+/* Turns question-bank text into something that sounds right when read aloud.
+   Shared by the in-app voice mode (browser) and the podcast builder (node). */
+(function (root) {
+  'use strict';
+
+  const UNIT = {
+    'μg': 'micrograms', 'µg': 'micrograms', 'mcg': 'micrograms', 'mg': 'milligrams', 'g': 'grams', 'kg': 'kilograms',
+    'ng': 'nanograms', 'pg': 'picograms', 'mL': 'milliliters', 'ml': 'milliliters', 'L': 'liters', 'dL': 'deciliters',
+    'mEq': 'milliequivalents', 'mmol': 'millimoles', 'mOsm': 'milliosmoles', 'U': 'units', 'IU': 'international units',
+    'units': 'units', 'min': 'minutes', 'hr': 'hours', 'h': 'hours', 'sec': 'seconds', 's': 'seconds', 'ms': 'milliseconds',
+    'mm': 'millimeters', 'cm': 'centimeters', 'm': 'meters', 'μm': 'micrometers', 'µm': 'micrometers', 'nm': 'nanometers',
+    'MHz': 'megahertz', 'kHz': 'kilohertz', 'Hz': 'hertz', 'mA': 'milliamps', 'μA': 'microamps', 'µA': 'microamps',
+    'mV': 'millivolts', 'V': 'volts', 'J': 'joules', 'W': 'watts', 'kPa': 'kilopascals', 'psi': 'P S I', 'psig': 'P S I G',
+    'atm': 'atmospheres', 'kcal': 'kilocalories', 'cal': 'calories', 'mmHg': 'millimeters of mercury', 'Ω': 'ohms',
+    'dB': 'decibels', 'kDa': 'kilodaltons', 'Da': 'daltons', 'mU': 'milliunits', 'yr': 'years', 'wk': 'weeks', 'mo': 'months'
+  };
+  const PER = {
+    'kg': 'kilogram', 'min': 'minute', 'hr': 'hour', 'h': 'hour', 'mL': 'milliliter', 'ml': 'milliliter', 'L': 'liter',
+    'dL': 'deciliter', 'day': 'day', 'd': 'day', 'm2': 'square meter', 'sec': 'second', 's': 'second', 'g': 'gram', 'mg': 'milligram', 'wk': 'week', 'yr': 'year'
+  };
+  const unitKeys = Object.keys(UNIT).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const perKeys = Object.keys(PER).sort((a, b) => b.length - a.length);
+  const UNIT_RE = new RegExp('(\\d)\\s?(' + unitKeys.join('|') + ')((?:/(?:' + perKeys.join('|') + '))*)(?![A-Za-z0-9])', 'g');
+
+  const GAS = [
+    [/\bPET\s?CO2\b|\bPetco2\b|\bPETco2\b|\bETCO2\b|\bEtco2\b|\bEtCO2\b|\bPetCO2\b/g, 'end-tidal C O 2'],
+    [/\bPaco2\b|\bPaCO2\b/g, 'P A C O 2'], [/\bPACO2\b|\bPAco2\b|\bPAC O2\b/g, 'alveolar P C O 2'],
+    [/\bPao2\b|\bPaO2\b/g, 'P A O 2'], [/\bPAO2\b|\bPAo2\b/g, 'alveolar P O 2'],
+    [/\bPvo2\b|\bPvO2\b/g, 'P V O 2'], [/\bPvco2\b|\bPvCO2\b/g, 'P V C O 2'],
+    [/\bPco2\b|\bPCO2\b/g, 'P C O 2'], [/\bPo2\b|\bPO2\b/g, 'P O 2'],
+    [/\bFio2\b|\bFIO2\b|\bFiO2\b|\bFIo2\b/g, 'F I O 2'], [/\bFeo2\b|\bFEO2\b/g, 'F E O 2'],
+    [/\bSpo2\b|\bSpO2\b|\bSPO2\b/g, 'S P O 2'], [/\bSao2\b|\bSaO2\b/g, 'S A O 2'],
+    [/\bSvo2\b|\bSvO2\b|\bS̄vo2\b/g, 'mixed venous oxygen saturation'], [/\bScvo2\b|\bScvO2\b/g, 'central venous oxygen saturation'],
+    [/\bCao2\b|\bCaO2\b/g, 'C A O 2'], [/\bCvo2\b|\bCvO2\b/g, 'C V O 2'], [/\bDo2\b|\bDO2\b/g, 'oxygen delivery'], [/\bV̇o2\b|\bVo2\b|\bVO2\b/g, 'V O 2'],
+    [/\bV̇\/Q̇\b|\bV\/Q\b/g, 'V Q'], [/\bVd\/Vt\b|\bVD\/VT\b|\bV D\/V T\b/g, 'V D over V T'],
+    [/\bN2O\b/g, 'nitrous oxide'], [/\bCO2\b/g, 'C O 2'], [/\bO2\b/g, 'O 2'], [/\bN2\b/g, 'nitrogen'],
+    [/\bcm H2O\b|\bcmH2O\b/g, 'centimeters of water'], [/\bH2O\b/g, 'water'],
+    [/\bmm\s?Hg\b/g, 'millimeters of mercury'], [/\bHCO3[-−]?/g, 'bicarbonate'],
+    [/\bNa\+/g, 'sodium'], [/\bK\+/g, 'potassium'], [/\bCa2\+|\bCa\+\+/g, 'calcium'], [/\bMg2\+|\bMg\+\+/g, 'magnesium'],
+    [/\bCl[-−](?=\s|$|[,.;)])/g, 'chloride'], [/\bH\+/g, 'hydrogen ion'], [/\bpH\b/g, 'P H'], [/\bHb\b/g, 'hemoglobin'], [/\bHgb\b/g, 'hemoglobin'],
+    [/\bt1\/2\b|\bt½\b|\bT1\/2\b/g, 'half-life'], [/\bt½β\b/g, 'elimination half-life']
+  ];
+  const WORDS = {
+    PEEP: 'peep', MAC: 'mack', CPAP: 'see-pap', BiPAP: 'bye-pap', NSAID: 'en-said', NSAIDs: 'en-saids', NSAIDS: 'en-saids',
+    GABA: 'gabba', AIDS: 'aids', HELLP: 'help', TURP: 'turp', TIVA: 'teeva', SIRS: 'sirs', SARS: 'sars', OSHA: 'osha',
+    LASER: 'laser', NIOSH: 'nyosh', ARDS: 'A R D S', COVID: 'covid', TRALI: 'trally', TACO: 'taco', NAPQI: 'N A P Q I',
+    II: 'two', III: 'three', VI: 'six', VII: 'seven', VIII: 'eight', IX: 'nine', XI: 'eleven', XII: 'twelve', XIII: 'thirteen',
+    LAST: 'last', MELAS: 'mee-lass', SOFA: 'sofa', RIFLE: 'rifle', APGAR: 'apgar', ECMO: 'eck-mo', PACU: 'pack-you',
+    HIPAA: 'hippa', EMLA: 'emla', TENS: 'tens', JAMA: 'jama', cAMP: 'cyclic A M P', CAMP: 'cyclic A M P', BART: 'bart',
+    SNAP: 'snap', DUMBELS: 'dumbbells', VATER: 'vater', TOLAC: 'toe-lack', SIDS: 'sids', GABAA: 'gabba A', ROSC: 'rosk',
+    PICC: 'pick', JCAHO: 'jay-co', MAOI: 'M A O I', NIDDM: 'N I D D M', CHARGE: 'charge', VACTERL: 'vac-terl', WHO: 'W H O', SAFE: 'safe', NO: 'N O'
+  };
+
+  for (const w of 'EXCEPT MOST LEAST FALSE TRUE BEST GREATEST CORRECT INCORRECT DECREASED INCREASED LONGEST AVOID MAIN NOTE MORE LESS DIFFERENCE CONSISTENT AVOIDANCE SLOWEST SHORTEST CANNOT TOTAL MAXIMUM MINIMUM EARLIEST LATEST LOWEST HIGHEST FASTEST INCORRECTLY CORRECTLY ALONE NOT NEVER ALWAYS ONLY ALL NONE FIRST INITIAL LIKELY UNLIKELY LARGEST SMALLEST WORST'.split(' ')) WORDS[w] = w.toLowerCase();
+
+  function clean(t) {
+    if (!t) return '';
+    let s = String(t);
+    s = s.replace(/\[\[img:[^\]]+\]\]/g, ' ');
+    // citations like (Miller: ..., ed 8, pp 12–14) and figure/table pointers
+    s = s.replace(/\s*\((?=[^()]*(?:\bed\.?\s*\d|\bpp?\.?\s*\d|\bvol\.?\s*\d))[^()]*\)/g, '');
+    s = s.replace(/\s*\((?:see\s+)?(?:Tables?|Figs?\.?|Figures?|Box)\s[^()]*\)/gi, '');
+    s = s.replace(/\bFig\.\s?/g, 'figure ');
+    // punctuation-type symbols
+    s = s.replace(/e\.g\.,?/g, 'for example,').replace(/i\.e\.,?/g, 'that is,').replace(/\betc\./g, 'etcetera.')
+         .replace(/\bvs\.?(?=\s)/g, 'versus').replace(/\bapprox\./g, 'approximately').replace(/\bca\.\s/g, 'about ');
+    s = s.replace(/≥/g, ' greater than or equal to ').replace(/≤/g, ' less than or equal to ')
+         .replace(/\s>\s?|(?<=\d)>|>(?=\d)/g, ' greater than ').replace(/\s<\s?|(?<=\d)<|<(?=\d)/g, ' less than ')
+         .replace(/±/g, ' plus or minus ').replace(/×/g, ' times ').replace(/→/g, ' to ').replace(/↑/g, ' increased ')
+         .replace(/↓/g, ' decreased ').replace(/≈|~/g, ' about ').replace(/°\s?C\b/g, ' degrees Celsius')
+         .replace(/°\s?F\b/g, ' degrees Fahrenheit').replace(/°/g, ' degrees').replace(/%/g, ' percent')
+         .replace(/α/g, 'alpha').replace(/β/g, 'beta').replace(/γ/g, 'gamma').replace(/δ/g, 'delta')
+         .replace(/Δ/g, 'change in ').replace(/κ/g, 'kappa');
+    // gases / chemistry before units (mm Hg, cm H2O)
+    for (const [re, rep] of GAS) s = s.replace(re, rep);
+
+    // units after numbers, with per-units
+    s = s.replace(UNIT_RE, (m, d, u, per) => {
+      let out = d + ' ' + UNIT[u];
+      if (per) per.split('/').filter(Boolean).forEach(p => { out += ' per ' + PER[p]; });
+      return out;
+    });
+    s = s.replace(/\bmg\/dL\b/g, 'milligrams per deciliter').replace(/\bmEq\/L\b/g, 'milliequivalents per liter')
+         .replace(/\bmL\/min\b/g, 'milliliters per minute').replace(/\bL\/min\b/g, 'liters per minute').replace(/\bmL\/kg\b/g, 'milliliters per kilogram');
+    s = s.replace(/[μµ]g\b/g, 'micrograms').replace(/[μµ]m\b/g, 'micrometers').replace(/[μµ]/g, 'micro');
+    // ratios, ranges, minus
+    s = s.replace(/(\d)\s?:\s?(\d{2,3}(?:,\d{3})+)/g, '$1 to $2');
+    s = s.replace(/(\d)\s+[-−–]\s+(\d)/g, '$1 minus $2');
+    s = s.replace(/(\d)[–-](\d)/g, '$1 to $2');
+    s = s.replace(/([\d)])\s?\/\s?([\d(])/g, '$1 over $2').replace(/\s=\s/g, ' equals ');
+    s = s.replace(/\band\/or\b/g, 'and or').replace(/([A-Za-z])\/([A-Za-z])/g, '$1 or $2');
+    s = s.replace(/\s—\s|—/g, ', ').replace(/\s–\s/g, ', ');
+    // acronyms: speak known words, spell the rest
+    s = s.replace(/\b([A-Z][A-Za-z]*[A-Z][A-Z0-9]*|[A-Z]{2,6})(s?)\b/g, (m, w, pl) => {
+      if (WORDS[m] !== undefined) return WORDS[m];
+      if (WORDS[w] !== undefined) return WORDS[w] + pl;
+      if (!/^[A-Z0-9]+$/.test(w) || w.length > 6) return m;
+      return w.split('').join(' ') + (pl ? "'s" : '');
+    });
+    s = s.replace(/\s*\[\s*\]\s*/g, ' ').replace(/\(\s*\)/g, '');
+    s = s.replace(/\s+([,.;:?!])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+    return s;
+  }
+
+  // Questions that can't be answered without seeing something are left out of audio.
+  function needsFigure(q, groups) {
+    const g = q.group ? groups[q.group] : null;
+    const opts = g ? g.opts : q.opts;
+    if (q.parts.some(p => p.img)) return true;
+    if (g && g.parts.some(p => p.img)) return true;
+    if (opts.some(o => !o.t || /\[\[img:/.test(o.t))) return true;
+    if (/\[\[img:/.test(q.stem) || q.parts.some(p => p.t && /\[\[img:/.test(p.t))) return true;
+    if (/\b(figure|illustrat\w*|tracing|picture|shown (above|below)|diagram)\b/i.test(q.stem + ' ' + (g ? g.intro : ''))) return true;
+    return false;
+  }
+
+  function sentences(text) {
+    // split into speakable chunks (browser engines cut off very long utterances)
+    const out = [];
+    const parts = String(text).match(/[^.!?]+[.!?]+(?:["')\]]+)?|[^.!?]+$/g) || [];
+    let buf = '';
+    for (let p of parts) {
+      p = p.trim(); if (!p) continue;
+      if ((buf + ' ' + p).length > 220 && buf) { out.push(buf); buf = p; } else buf = buf ? buf + ' ' + p : p;
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+
+  const api = { clean, needsFigure, sentences };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Speech = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+let Q = [], G = {}, CH = [], QBY = {}, CHBY = {}, IMGS = {}, PARTS = [], READY = false;
+const KEY = 'board-review-v2';
+const PWA = true;
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+if (PWA && !IN_CLAUDE && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- the question bank: read from the user's own file, kept on this device ----------
+function idb(){ return new Promise((res, rej) => { try { const r = indexedDB.open('board-review', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); } }); }
+async function idbGet(k){ try { const db = await idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch(e){ return null; } }
+async function idbSet(k, v){ try { const db = await idb(); await new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); } catch(e){} }
+function parseBank(txt){
+  const i = txt.indexOf('const DATA = '), j = txt.indexOf(';\nconst IMGS', i);
+  if (i < 0 || j < 0) throw new Error('not a bank');
+  const data = JSON.parse(txt.slice(i + 13, j));
+  const k = txt.indexOf('const IMGS = ', j), e = txt.indexOf(';\n<\/script>', k);
+  const imgs = (k > 0 && e > 0) ? JSON.parse(txt.slice(k + 13, e)) : {};
+  if (!Array.isArray(data.questions) || !Array.isArray(data.chapters) || !data.groups) throw new Error('not a bank');
+  return {questions:data.questions, groups:data.groups, chapters:data.chapters, imgs};
+}
+function boot(bank){
+  Q = bank.questions; G = bank.groups; CH = bank.chapters; IMGS = bank.imgs || {};
+  QBY = {}; Q.forEach(q => QBY[q.id] = q);
+  CHBY = {}; CH.forEach(c => CHBY[c.num] = c);
+  buildParts(); READY = true;
+}
+const PER = 10;
+// High-yield tags: question number -> [subject area, high-yield concept]. Labels only, no book text.
+const TAGS = {"areas":{"pharm":"Pharmacology","inhaled":"Inhaled anesthetics","equip":"Equipment, monitoring & physics","resp":"Respiratory physiology & airway","crit":"Critical care","blood":"Fluids, transfusion & coagulation","cardio":"Cardiovascular","neuro":"Neuroanesthesia","regional":"Regional anesthesia & pain","ob":"Obstetrics","peds":"Pediatrics","medical":"Coexisting disease (endocrine, renal, liver, neuromuscular)","periop":"Perioperative care & complications","special":"Statistics, ethics & safety"},"hy":{"mh":"Malignant hyperthermia","last":"Local anesthetic toxicity & pharmacology","sux":"Succinylcholine & pseudocholinesterase","nmbmon":"Neuromuscular monitoring & reversal","mac":"MAC, uptake & N2O effects","machine":"Vaporizers & machine safety","capno":"Capnography & pulse oximetry","invasive":"Arterial & PA catheter monitoring","safety":"Physics, electrical, fire & MRI safety","o2":"O2–Hb curve, shunt & dead space","pft":"FRC, PFTs & flow–volume loops","airway":"Airway nerves, laryngospasm & difficult airway","lytes":"Acid–base, K⁺/Na⁺ disorders & TURP","transfusion":"Transfusion reactions & products","anticoag":"Anticoagulation, HIT & bleeding disorders","valve":"Valvular disease, HOCM & tamponade","mvo2":"Myocardial O2 balance & PV loops","devices":"Pacemakers, ICDs, stents & cardiac risk","acls":"ACLS & arrhythmias","autonomic":"Vasoactive drugs, MAOIs & serotonin syndrome","ivagents":"Ketamine, etomidate, propofol & key opioids","preeclampsia":"Preeclampsia, magnesium & obstetric hemorrhage","pregphys":"Physiology of pregnancy & placental transfer","pedsclassic":"Neonatal & pediatric classics","cbf":"CBF, ICP, VAE & evoked potentials","neuraxial":"Neuraxial complications, PDPH & spread","blocks":"Nerve block anatomy & complications","endo":"Endocrine emergencies","nmdz":"Neuromuscular disease","allergy":"Anaphylaxis & latex","ponv":"PONV & aspiration risk","injury":"Positioning injury, visual loss & awareness","stats":"Statistics","olv":"One-lung ventilation & mediastinal mass","ards":"ARDS & ventilator management","oculo":"Oculocardiac reflex & eye surgery"},"q":{"1":["equip","ards"],"2":["medical",""],"3":["equip","machine"],"4":["equip","machine"],"5":["equip",""],"6":["equip","machine"],"7":["equip","machine"],"8":["equip","machine"],"9":["equip",""],"10":["equip","machine"],"11":["equip","machine"],"12":["equip","machine"],"13":["equip","invasive"],"14":["equip","machine"],"15":["equip","machine"],"16":["equip","machine"],"17":["equip","safety"],"18":["equip","safety"],"19":["equip","invasive"],"20":["equip",""],"21":["special",""],"22":["equip","machine"],"23":["inhaled","machine"],"24":["inhaled","machine"],"25":["equip","machine"],"26":["cardio",""],"27":["equip","machine"],"28":["equip",""],"29":["equip",""],"30":["crit",""],"31":["inhaled","mac"],"32":["equip","capno"],"33":["equip",""],"34":["equip","machine"],"35":["equip","safety"],"36":["equip",""],"37":["crit","devices"],"38":["equip","machine"],"39":["equip","capno"],"40":["equip",""],"41":["equip","machine"],"42":["equip","machine"],"43":["cardio","devices"],"44":["equip","machine"],"45":["equip",""],"46":["inhaled",""],"47":["pharm","cbf"],"48":["equip","machine"],"49":["equip","machine"],"50":["equip",""],"51":["equip","safety"],"52":["resp",""],"53":["equip",""],"54":["equip",""],"55":["equip","capno"],"56":["equip","safety"],"57":["equip","safety"],"58":["crit",""],"59":["equip","acls"],"60":["equip",""],"61":["equip","safety"],"62":["crit","capno"],"63":["equip","machine"],"64":["peds",""],"65":["resp","o2"],"66":["equip","machine"],"67":["equip","machine"],"68":["equip","machine"],"69":["equip","machine"],"70":["equip","invasive"],"71":["crit","safety"],"72":["periop","injury"],"73":["equip","machine"],"74":["crit",""],"75":["equip",""],"76":["equip","safety"],"77":["equip","machine"],"78":["equip","machine"],"79":["equip",""],"80":["equip","machine"],"81":["equip","machine"],"82":["equip","invasive"],"83":["equip","machine"],"84":["equip","safety"],"85":["equip",""],"86":["equip",""],"87":["equip",""],"88":["equip",""],"89":["equip",""],"90":["equip","machine"],"91":["crit",""],"92":["resp",""],"93":["resp","pft"],"94":["equip","invasive"],"95":["cardio",""],"96":["medical",""],"97":["resp","pft"],"98":["cardio","acls"],"99":["resp",""],"100":["blood","endo"],"101":["resp",""],"102":["resp","pft"],"103":["resp","o2"],"104":["resp","o2"],"105":["resp",""],"106":["medical",""],"107":["equip","capno"],"108":["resp",""],"109":["resp","o2"],"110":["resp",""],"111":["resp",""],"112":["resp",""],"113":["crit","safety"],"114":["equip",""],"115":["regional","ivagents"],"116":["blood",""],"117":["resp",""],"118":["resp",""],"119":["resp","o2"],"120":["crit","ards"],"121":["resp",""],"122":["resp","pft"],"123":["resp","o2"],"124":["resp",""],"125":["blood","lytes"],"126":["resp",""],"127":["resp",""],"128":["resp","pft"],"129":["equip","capno"],"130":["resp","o2"],"131":["pharm","ivagents"],"132":["resp",""],"133":["resp",""],"134":["resp","o2"],"135":["resp",""],"136":["equip",""],"137":["crit","safety"],"138":["resp",""],"139":["resp","o2"],"140":["resp","o2"],"141":["blood",""],"142":["blood",""],"143":["resp",""],"144":["resp",""],"145":["neuro","cbf"],"146":["blood","lytes"],"147":["equip",""],"148":["resp",""],"149":["periop","o2"],"150":["pharm",""],"151":["neuro","lytes"],"152":["pharm","autonomic"],"153":["resp","o2"],"154":["blood","transfusion"],"155":["resp",""],"156":["blood","devices"],"157":["resp",""],"158":["resp",""],"159":["cardio",""],"160":["resp",""],"161":["crit",""],"162":["cardio","acls"],"163":["medical","autonomic"],"164":["resp","ards"],"165":["medical",""],"166":["crit","ards"],"167":["equip","capno"],"168":["cardio","machine"],"169":["pharm","sux"],"170":["pharm","endo"],"171":["periop","mh"],"172":["periop","ponv"],"173":["medical","sux"],"174":["pharm","ivagents"],"175":["pharm",""],"176":["inhaled","mac"],"177":["medical",""],"178":["pharm",""],"179":["pharm","autonomic"],"180":["pharm","ivagents"],"181":["pharm","ivagents"],"182":["pharm","ivagents"],"183":["pharm","autonomic"],"184":["pharm","ivagents"],"185":["special",""],"186":["periop",""],"187":["pharm","sux"],"188":["pharm","injury"],"189":["pharm",""],"190":["pharm","autonomic"],"191":["periop","ivagents"],"192":["periop","mh"],"193":["pharm",""],"194":["pharm",""],"195":["pharm",""],"196":["pharm",""],"197":["medical","sux"],"198":["pharm",""],"199":["medical",""],"200":["pharm","sux"],"201":["crit","sux"],"202":["pharm",""],"203":["regional",""],"204":["pharm","ivagents"],"205":["pharm",""],"206":["pharm","ivagents"],"207":["pharm",""],"208":["pharm","ivagents"],"209":["pharm",""],"210":["pharm",""],"211":["special",""],"212":["neuro",""],"213":["pharm",""],"214":["pharm",""],"215":["pharm",""],"216":["periop","ponv"],"217":["periop","ponv"],"218":["pharm","sux"],"219":["periop","ponv"],"220":["pharm",""],"221":["pharm",""],"222":["neuro",""],"223":["pharm","sux"],"224":["medical",""],"225":["pharm",""],"226":["periop","sux"],"227":["pharm",""],"228":["pharm",""],"229":["pharm",""],"230":["pharm","ivagents"],"231":["pharm",""],"232":["pharm","ivagents"],"233":["pharm","autonomic"],"234":["periop","mh"],"235":["medical",""],"236":["pharm","ivagents"],"237":["pharm","mac"],"238":["pharm",""],"239":["pharm","ivagents"],"240":["pharm","ivagents"],"241":["pharm","ivagents"],"242":["pharm",""],"243":["pharm","sux"],"244":["pharm","ivagents"],"245":["medical","endo"],"246":["pharm",""],"247":["cardio",""],"248":["periop","ivagents"],"249":["pharm",""],"250":["pharm",""],"251":["ob",""],"252":["periop",""],"253":["medical","sux"],"254":["pharm","sux"],"255":["periop","endo"],"256":["pharm","sux"],"257":["pharm","ivagents"],"258":["pharm","ivagents"],"259":["periop","mh"],"260":["pharm","sux"],"261":["pharm",""],"262":["pharm","sux"],"263":["pharm",""],"264":["pharm","ivagents"],"265":["regional","last"],"266":["pharm","ivagents"],"267":["pharm","nmbmon"],"268":["pharm","autonomic"],"269":["medical",""],"270":["neuro",""],"271":["pharm",""],"272":["pharm","autonomic"],"273":["medical",""],"274":["blood","anticoag"],"275":["pharm","ivagents"],"276":["pharm","ivagents"],"277":["pharm","ivagents"],"278":["pharm",""],"279":["pharm",""],"280":["periop","mh"],"281":["pharm",""],"282":["neuro",""],"283":["pharm","ivagents"],"284":["pharm",""],"285":["pharm",""],"286":["pharm","ivagents"],"287":["pharm",""],"288":["pharm","mac"],"289":["pharm",""],"290":["pharm",""],"291":["pharm",""],"292":["pharm",""],"293":["blood",""],"294":["blood",""],"295":["blood",""],"296":["blood","anticoag"],"297":["blood","anticoag"],"298":["pharm","ivagents"],"299":["pharm",""],"300":["pharm","ivagents"],"301":["pharm","autonomic"],"302":["pharm",""],"303":["pharm",""],"304":["pharm","nmbmon"],"305":["pharm","nmbmon"],"306":["inhaled","mac"],"307":["inhaled","mac"],"308":["inhaled","mac"],"309":["inhaled","mac"],"310":["inhaled","mac"],"311":["inhaled","mac"],"312":["inhaled","mac"],"313":["inhaled","mac"],"314":["ob","pregphys"],"315":["inhaled","mac"],"316":["pharm",""],"317":["pharm",""],"318":["pharm",""],"319":["pharm","autonomic"],"320":["pharm",""],"321":["inhaled","mac"],"322":["inhaled",""],"323":["inhaled",""],"324":["inhaled","machine"],"325":["inhaled","mac"],"326":["equip","machine"],"327":["inhaled","mac"],"328":["cardio",""],"329":["cardio",""],"330":["cardio","mac"],"331":["inhaled",""],"332":["inhaled","mac"],"333":["crit",""],"334":["cardio",""],"335":["equip","machine"],"336":["equip","machine"],"337":["inhaled",""],"338":["resp","capno"],"339":["cardio","mac"],"340":["inhaled",""],"341":["peds",""],"342":["inhaled",""],"343":["equip","machine"],"344":["inhaled","mac"],"345":["resp","o2"],"346":["inhaled","mac"],"347":["resp","o2"],"348":["equip","machine"],"349":["inhaled",""],"350":["inhaled",""],"351":["crit","neuraxial"],"352":["pharm",""],"353":["inhaled",""],"354":["cardio","mac"],"355":["inhaled",""],"356":["inhaled","mac"],"357":["inhaled",""],"358":["inhaled","mac"],"359":["inhaled",""],"360":["inhaled",""],"361":["inhaled",""],"362":["inhaled","mac"],"363":["resp","o2"],"364":["inhaled",""],"365":["equip","machine"],"366":["inhaled",""],"367":["equip","machine"],"368":["equip","machine"],"369":["inhaled",""],"370":["equip",""],"371":["inhaled",""],"372":["inhaled",""],"373":["equip","machine"],"374":["inhaled","machine"],"375":["inhaled","mac"],"376":["pharm",""],"377":["inhaled",""],"378":["inhaled","mac"],"379":["inhaled","mac"],"380":["inhaled","mac"],"381":["inhaled","mac"],"382":["blood",""],"383":["blood","transfusion"],"384":["crit",""],"385":["blood",""],"386":["blood",""],"387":["blood","transfusion"],"388":["blood",""],"389":["blood",""],"390":["blood","transfusion"],"391":["blood","transfusion"],"392":["blood",""],"393":["peds",""],"394":["blood",""],"395":["blood","anticoag"],"396":["medical",""],"397":["blood",""],"398":["blood",""],"399":["periop",""],"400":["blood","acls"],"401":["peds",""],"402":["blood","anticoag"],"403":["blood",""],"404":["crit","last"],"405":["ob","preeclampsia"],"406":["blood",""],"407":["blood","o2"],"408":["blood",""],"409":["blood",""],"410":["blood","anticoag"],"411":["blood",""],"412":["blood","anticoag"],"413":["blood",""],"414":["blood","transfusion"],"415":["equip",""],"416":["blood",""],"417":["blood",""],"418":["medical","ponv"],"419":["pharm","sux"],"420":["crit","invasive"],"421":["periop",""],"422":["regional","anticoag"],"423":["pharm",""],"424":["periop",""],"425":["blood","devices"],"426":["periop",""],"427":["pharm","ivagents"],"428":["resp","o2"],"429":["medical","airway"],"430":["special",""],"431":["medical",""],"432":["pharm","ponv"],"433":["periop",""],"434":["medical","endo"],"435":["medical","ponv"],"436":["periop",""],"437":["periop",""],"438":["blood",""],"439":["equip",""],"440":["peds",""],"441":["neuro",""],"442":["resp","pft"],"443":["periop",""],"444":["cardio",""],"445":["blood","anticoag"],"446":["inhaled","mac"],"447":["periop",""],"448":["pharm",""],"449":["periop","injury"],"450":["equip",""],"451":["resp",""],"452":["resp","airway"],"453":["periop","mh"],"454":["pharm","devices"],"455":["resp","pft"],"456":["periop",""],"457":["periop","mh"],"458":["periop",""],"459":["blood",""],"460":["pharm","ivagents"],"461":["pharm","ivagents"],"462":["periop","mh"],"463":["resp",""],"464":["medical",""],"465":["periop","oculo"],"466":["resp",""],"467":["medical",""],"468":["blood","lytes"],"469":["crit",""],"470":["periop",""],"471":["blood",""],"472":["periop",""],"473":["pharm","sux"],"474":["pharm","oculo"],"475":["special",""],"476":["blood","anticoag"],"477":["equip","capno"],"478":["equip","capno"],"479":["blood","anticoag"],"480":["medical",""],"481":["peds","pedsclassic"],"482":["periop",""],"483":["periop","mh"],"484":["crit","autonomic"],"485":["pharm","ivagents"],"486":["peds",""],"487":["regional",""],"488":["periop",""],"489":["medical","nmdz"],"490":["pharm",""],"491":["special","stats"],"492":["cardio",""],"493":["periop","injury"],"494":["inhaled","mac"],"495":["cardio",""],"496":["pharm",""],"497":["blood","anticoag"],"498":["blood","anticoag"],"499":["pharm",""],"500":["cardio",""],"501":["regional","mac"],"502":["medical","sux"],"503":["pharm","endo"],"504":["crit",""],"505":["neuro",""],"506":["medical",""],"507":["equip","capno"],"508":["periop",""],"509":["regional",""],"510":["cardio","valve"],"511":["periop","injury"],"512":["periop",""],"513":["blood","lytes"],"514":["cardio","devices"],"515":["crit",""],"516":["periop","allergy"],"517":["periop","mh"],"518":["regional",""],"519":["crit","capno"],"520":["medical",""],"521":["pharm","nmbmon"],"522":["periop","ponv"],"523":["pharm","mh"],"524":["ob","pregphys"],"525":["medical",""],"526":["regional",""],"527":["pharm",""],"528":["medical",""],"529":["periop",""],"530":["cardio","devices"],"531":["medical",""],"532":["periop",""],"533":["equip","machine"],"534":["special",""],"535":["periop",""],"536":["neuro","cbf"],"537":["periop",""],"538":["cardio",""],"539":["medical",""],"540":["regional","acls"],"541":["peds",""],"542":["periop",""],"543":["equip","safety"],"544":["equip","capno"],"545":["neuro","cbf"],"546":["medical",""],"547":["periop",""],"548":["periop",""],"549":["periop",""],"550":["periop",""],"551":["periop",""],"552":["periop",""],"553":["periop",""],"554":["periop",""],"555":["resp","pft"],"556":["resp",""],"557":["periop",""],"558":["resp","pft"],"559":["resp","pft"],"560":["resp","pft"],"561":["periop","blocks"],"562":["periop","injury"],"563":["periop",""],"564":["periop",""],"565":["periop","injury"],"566":["periop",""],"567":["peds",""],"568":["peds",""],"569":["regional","neuraxial"],"570":["peds",""],"571":["peds","pedsclassic"],"572":["peds","pedsclassic"],"573":["peds","pedsclassic"],"574":["peds",""],"575":["blood",""],"576":["blood",""],"577":["periop","pedsclassic"],"578":["periop",""],"579":["peds",""],"580":["medical","mh"],"581":["peds","pedsclassic"],"582":["peds","pedsclassic"],"583":["peds",""],"584":["peds",""],"585":["crit","ponv"],"586":["peds","sux"],"587":["peds","ponv"],"588":["peds",""],"589":["cardio","acls"],"590":["peds","pedsclassic"],"591":["peds","pedsclassic"],"592":["peds","pedsclassic"],"593":["peds",""],"594":["regional",""],"595":["peds",""],"596":["peds",""],"597":["equip","machine"],"598":["peds","pedsclassic"],"599":["peds","pedsclassic"],"600":["peds","mac"],"601":["crit",""],"602":["peds",""],"603":["resp",""],"604":["pharm","sux"],"605":["equip",""],"606":["peds","acls"],"607":["peds",""],"608":["peds",""],"609":["peds",""],"610":["crit","safety"],"611":["cardio",""],"612":["crit",""],"613":["periop","mh"],"614":["resp","pedsclassic"],"615":["peds","devices"],"616":["periop",""],"617":["pharm","autonomic"],"618":["peds",""],"619":["pharm",""],"620":["peds",""],"621":["medical",""],"622":["peds",""],"623":["periop","ponv"],"624":["peds","pedsclassic"],"625":["peds","pedsclassic"],"626":["peds","pedsclassic"],"627":["regional",""],"628":["peds","acls"],"629":["peds","pedsclassic"],"630":["equip","machine"],"631":["peds","pedsclassic"],"632":["peds","pedsclassic"],"633":["peds",""],"634":["peds",""],"635":["peds",""],"636":["peds",""],"637":["pharm",""],"638":["neuro","transfusion"],"639":["pharm","sux"],"640":["peds",""],"641":["medical",""],"642":["periop",""],"643":["pharm","pregphys"],"644":["blood","anticoag"],"645":["ob",""],"646":["ob","neuraxial"],"647":["ob","preeclampsia"],"648":["ob","pregphys"],"649":["ob",""],"650":["ob","preeclampsia"],"651":["resp","o2"],"652":["blood",""],"653":["ob","pregphys"],"654":["ob",""],"655":["ob",""],"656":["ob","pregphys"],"657":["equip",""],"658":["neuro","preeclampsia"],"659":["ob",""],"660":["peds","anticoag"],"661":["cardio",""],"662":["ob","pedsclassic"],"663":["ob",""],"664":["pharm",""],"665":["ob","preeclampsia"],"666":["neuro","cbf"],"667":["ob",""],"668":["ob",""],"669":["peds","nmdz"],"670":["ob","preeclampsia"],"671":["cardio","o2"],"672":["ob","preeclampsia"],"673":["periop",""],"674":["equip",""],"675":["peds",""],"676":["ob","sux"],"677":["resp",""],"678":["resp",""],"679":["ob",""],"680":["ob","preeclampsia"],"681":["ob",""],"682":["pharm",""],"683":["regional",""],"684":["ob",""],"685":["ob","preeclampsia"],"686":["ob","preeclampsia"],"687":["pharm",""],"688":["medical",""],"689":["ob",""],"690":["ob","pregphys"],"691":["ob",""],"692":["resp",""],"693":["ob","neuraxial"],"694":["peds",""],"695":["ob","preeclampsia"],"696":["regional",""],"697":["special",""],"698":["ob","preeclampsia"],"699":["ob","preeclampsia"],"700":["ob",""],"701":["ob","pregphys"],"702":["blood","ponv"],"703":["ob","pregphys"],"704":["ob",""],"705":["ob","pregphys"],"706":["regional","neuraxial"],"707":["ob",""],"708":["ob",""],"709":["ob",""],"710":["ob","preeclampsia"],"711":["equip",""],"712":["ob",""],"713":["ob",""],"714":["ob","pregphys"],"715":["inhaled","mac"],"716":["ob",""],"717":["ob","autonomic"],"718":["cardio","devices"],"719":["regional","neuraxial"],"720":["ob",""],"721":["regional","acls"],"722":["regional","last"],"723":["regional","neuraxial"],"724":["regional","airway"],"725":["regional","last"],"726":["neuro","cbf"],"727":["neuro","cbf"],"728":["neuro","cbf"],"729":["neuro",""],"730":["neuro","cbf"],"731":["pharm","ivagents"],"732":["equip",""],"733":["neuro",""],"734":["crit",""],"735":["pharm",""],"736":["neuro","cbf"],"737":["neuro","cbf"],"738":["neuro",""],"739":["regional","cbf"],"740":["neuro","cbf"],"741":["neuro","cbf"],"742":["neuro","cbf"],"743":["neuro","devices"],"744":["equip","cbf"],"745":["neuro",""],"746":["pharm",""],"747":["equip","safety"],"748":["neuro",""],"749":["pharm",""],"750":["neuro","cbf"],"751":["neuro","cbf"],"752":["neuro","cbf"],"753":["neuro","cbf"],"754":["neuro",""],"755":["pharm",""],"756":["neuro","cbf"],"757":["neuro","cbf"],"758":["resp","cbf"],"759":["pharm","ivagents"],"760":["neuro",""],"761":["neuro","cbf"],"762":["pharm","nmbmon"],"763":["neuro",""],"764":["neuro",""],"765":["neuro","cbf"],"766":["neuro",""],"767":["cardio","acls"],"768":["pharm","cbf"],"769":["neuro",""],"770":["pharm","ivagents"],"771":["neuro",""],"772":["periop",""],"773":["neuro",""],"774":["neuro",""],"775":["neuro",""],"776":["neuro","cbf"],"777":["medical",""],"778":["neuro",""],"779":["neuro","cbf"],"780":["neuro","ivagents"],"781":["resp",""],"782":["blood",""],"783":["pharm",""],"784":["equip","safety"],"785":["equip","capno"],"786":["neuro",""],"787":["neuro","anticoag"],"788":["regional",""],"789":["pharm","ivagents"],"790":["regional","last"],"791":["regional",""],"792":["regional",""],"793":["periop",""],"794":["regional",""],"795":["periop","injury"],"796":["regional","blocks"],"797":["regional",""],"798":["regional",""],"799":["regional","neuraxial"],"800":["regional",""],"801":["pharm","devices"],"802":["periop","injury"],"803":["regional","last"],"804":["regional",""],"805":["pharm",""],"806":["regional",""],"807":["pharm","mac"],"808":["crit","neuraxial"],"809":["regional","last"],"810":["cardio","neuraxial"],"811":["regional",""],"812":["regional","blocks"],"813":["regional",""],"814":["medical","neuraxial"],"815":["regional","devices"],"816":["regional",""],"817":["regional",""],"818":["regional",""],"819":["pharm",""],"820":["regional","blocks"],"821":["regional",""],"822":["regional","blocks"],"823":["resp","airway"],"824":["regional","blocks"],"825":["regional","blocks"],"826":["special",""],"827":["regional",""],"828":["regional",""],"829":["special",""],"830":["regional","sux"],"831":["resp","airway"],"832":["regional","neuraxial"],"833":["regional",""],"834":["regional",""],"835":["regional","last"],"836":["regional","blocks"],"837":["regional","blocks"],"838":["regional",""],"839":["regional","blocks"],"840":["regional",""],"841":["regional","blocks"],"842":["regional","blocks"],"843":["regional","injury"],"844":["regional","last"],"845":["regional",""],"846":["equip",""],"847":["regional",""],"848":["regional",""],"849":["special",""],"850":["regional","neuraxial"],"851":["regional","invasive"],"852":["ob","neuraxial"],"853":["crit",""],"854":["regional",""],"855":["regional",""],"856":["periop","blocks"],"857":["regional","blocks"],"858":["regional",""],"859":["regional",""],"860":["regional","devices"],"861":["regional","devices"],"862":["neuro","blocks"],"863":["regional",""],"864":["regional",""],"865":["regional","blocks"],"866":["crit",""],"867":["crit",""],"868":["regional","anticoag"],"869":["regional",""],"870":["regional",""],"871":["regional",""],"872":["regional",""],"873":["regional",""],"874":["regional","last"],"875":["regional","devices"],"876":["regional","blocks"],"877":["blood",""],"878":["regional",""],"879":["regional",""],"880":["periop",""],"881":["special","injury"],"882":["regional",""],"883":["regional","blocks"],"884":["regional","blocks"],"885":["pharm",""],"886":["regional",""],"887":["regional",""],"888":["regional","blocks"],"889":["regional","blocks"],"890":["regional","neuraxial"],"891":["regional",""],"892":["regional",""],"893":["pharm","autonomic"],"894":["regional",""],"895":["ob","neuraxial"],"896":["regional",""],"897":["regional","autonomic"],"898":["regional",""],"899":["regional",""],"900":["regional",""],"901":["periop","injury"],"902":["regional","blocks"],"903":["regional",""],"904":["regional",""],"905":["regional",""],"906":["regional","blocks"],"907":["resp",""],"908":["resp",""],"909":["resp","airway"],"910":["resp","airway"],"911":["resp","airway"],"912":["resp","airway"],"913":["resp","airway"],"914":["resp","airway"],"915":["cardio","invasive"],"916":["blood","anticoag"],"917":["equip",""],"918":["cardio","devices"],"919":["cardio","pedsclassic"],"920":["cardio",""],"921":["cardio",""],"922":["cardio",""],"923":["pharm","nmbmon"],"924":["cardio",""],"925":["cardio",""],"926":["cardio",""],"927":["cardio",""],"928":["cardio",""],"929":["cardio",""],"930":["blood","anticoag"],"931":["cardio",""],"932":["cardio","valve"],"933":["pharm",""],"934":["cardio",""],"935":["cardio","acls"],"936":["cardio","invasive"],"937":["cardio","acls"],"938":["crit","autonomic"],"939":["crit","acls"],"940":["cardio","valve"],"941":["cardio","acls"],"942":["regional","blocks"],"943":["equip",""],"944":["cardio",""],"945":["cardio","valve"],"946":["cardio",""],"947":["cardio","valve"],"948":["pharm","invasive"],"949":["cardio","acls"],"950":["pharm","valve"],"951":["cardio","devices"],"952":["equip","invasive"],"953":["cardio",""],"954":["pharm","autonomic"],"955":["pharm","valve"],"956":["pharm",""],"957":["cardio",""],"958":["cardio",""],"959":["medical","anticoag"],"960":["blood","anticoag"],"961":["cardio",""],"962":["blood","anticoag"],"963":["pharm",""],"964":["cardio","acls"],"965":["cardio","invasive"],"966":["cardio",""],"967":["cardio","acls"],"968":["cardio",""],"969":["blood","lytes"],"970":["pharm",""],"971":["pharm","autonomic"],"972":["blood","devices"],"973":["blood","anticoag"],"974":["cardio",""],"975":["blood","anticoag"],"976":["cardio",""],"977":["cardio","olv"],"978":["crit","olv"],"979":["pharm",""],"980":["cardio","acls"],"981":["cardio","devices"],"982":["pharm","autonomic"],"983":["crit",""],"984":["cardio",""],"985":["blood",""],"986":["cardio",""],"987":["cardio",""],"988":["resp","pft"],"989":["pharm","valve"],"990":["pharm",""],"991":["crit",""],"992":["pharm",""],"993":["cardio","valve"],"994":["cardio","acls"],"995":["blood",""],"996":["blood",""],"997":["blood","acls"],"998":["regional","anticoag"],"999":["regional",""],"1000":["regional",""],"1001":["blood",""]}};
+const hyOf = id => (TAGS.q[id] || [])[1] || '';
+let PARTS_ALL = [], PARTS_HY = [];
+const listOf = p => (p && p.hy) ? PARTS_HY : PARTS_ALL;
+const nextPart = p => { const l = listOf(p); return l[l.indexOf(p) + 1] || null; };
+function buildParts(){
+  PARTS_ALL = makeParts(() => true, '');
+  PARTS_HY = makeParts(q => !!hyOf(q.id), 'h');
+  PARTS = PARTS_ALL.concat(PARTS_HY);
+}
+function makeParts(keep, pre){
+  const PARTS = [];
+  for (const ch of CH){
+    const usable = Q.filter(q => q.ch === ch.num && keep(q) && !Speech.needsFigure(q, G));
+    const units = [];
+    for (const q of usable){ const u = units[units.length - 1]; if (q.group && u && u[0].group === q.group) u.push(q); else units.push([q]); }
+    const eps = []; let cur = [];
+    for (const u of units){ if (cur.length && cur.length + u.length > PER + 3){ eps.push(cur); cur = []; } cur = cur.concat(u); if (cur.length >= PER){ eps.push(cur); cur = []; } }
+    if (cur.length){ if (cur.length < 4 && eps.length) eps[eps.length - 1] = eps[eps.length - 1].concat(cur); else eps.push(cur); }
+    eps.forEach((l, i) => PARTS.push({key:pre + ch.num + '-' + (i + 1), hy:!!pre, ch:ch.num, n:i + 1, of:eps.length, ids:l.map(q => q.id)}));
+  }
+  return PARTS;
+}
+
+// ---------- storage (falls back to memory if the browser blocks it) ----------
+let mem = null;
+function load(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) { s = mem; }
+  if (!s || typeof s !== 'object') s = {};
+  s.hist = s.hist || {}; s.flags = s.flags || {}; s.prefs = s.prefs || {}; s.session = s.session || null;
+  s.parts = s.parts || {}; s.resume = s.resume || {}; s.last = s.last || null;
+  return s;
+}
+let S = load();
+function newer(a, b){ if (!a) return b; if (!b) return a; return (b.t || 0) > (a.t || 0) ? b : a; }
+function mergeIn(p){
+  for (const k of ['hist', 'parts', 'resume']){ const src = p[k] || {}; for (const id of Object.keys(src)) S[k][id] = newer(S[k][id], src[id]); }
+  if (p.flags) Object.assign(S.flags, p.flags);
+  S.last = newer(S.last, p.last || null);
+}
+try { // progress from the earlier audio-only app at this address
+  const old = JSON.parse(localStorage.getItem('bra-progress') || 'null');
+  if (old && !S.prefs.migratedAudio){ mergeIn(old); S.prefs.migratedAudio = 1; localStorage.setItem(KEY, JSON.stringify(S)); }
+} catch(e){}
+function save(){
+  mem = S;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+// ---------- helpers ----------
+const $ = (sel, el=document) => el.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function rich(t){
+  return esc(t).replace(/\[\[img:([^\]]+)\]\]/g, (m, f) => IMGS[f] ? '<img class="inl" alt="" src="' + IMGS[f] + '">' : '');
+}
+function plain(t){ return String(t||'').replace(/\[\[img:[^\]]+\]\]/g,'▢').replace(/\s+/g,' ').trim(); }
+function figs(parts){
+  let h = '';
+  for (const p of parts){
+    if (p.img){ if (IMGS[p.img]) h += '<div class="fig"><img data-zoom="1" alt="Figure" src="' + IMGS[p.img] + '" style="width:' + Math.min(100, Math.max(30, p.w/4.6)) + '%"></div>'; }
+    else if (p.t && p.t.trim()) h += '<p>' + rich(p.t) + '</p>';
+  }
+  return h;
+}
+function optsFor(q){ return q.group ? G[q.group].opts : q.opts; }
+function snippet(q){
+  let t = q.stem || (q.parts.find(p => p.t) || {}).t || '';
+  if (q.group){ const g = G[q.group]; t = (t ? t + ' — ' : '') + 'matching set ' + g.range[0] + '–' + g.range[1]; }
+  return plain(t) || 'Figure-based question';
+}
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmtTime(s){ s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); }
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+function pct(a, b){ return b ? Math.round(100 * a / b) : 0; }
+
+function chStats(num){
+  let ans = 0, cor = 0, tot = 0;
+  for (const q of Q){ if (num != null && q.ch !== num) continue; tot++; const h = S.hist[q.id]; if (h){ ans++; if (h.c) cor++; } }
+  return {ans, cor, tot};
+}
+
+// ---------- view state ----------
+let view = 'home';
+let browseState = {q:'', ch:'all', filter:'all'};
+let timerHandle = null;
+
+function render(){
+  clearInterval(timerHandle); timerHandle = null;
+  const app = $('#app');
+  if (!READY){ app.innerHTML = loadHTML(); bind(); return; }
+  if (view === 'quiz' && S.session) app.innerHTML = quizHTML();
+  else if (view === 'parts') app.innerHTML = partsHTML();
+  else if (view === 'results' && S.session) app.innerHTML = resultsHTML();
+  else if (view === 'browse') app.innerHTML = browseHTML();
+  else { view = 'home'; app.innerHTML = homeHTML(); }
+  bind();
+  if (view === 'quiz' && S.session && S.session.mode === 'exam' && !S.session.done){
+    timerHandle = setInterval(() => { const el = $('#timer'); if (el) el.textContent = fmtTime(sessElapsed()); }, 1000);
+  }
+}
+
+// ---------- home ----------
+function homeHTML(){
+  const p = S.prefs;
+  p.chs = p.chs || CH.map(c => c.num);
+  p.pool = p.pool || 'all'; if (p.count == null) p.count = 20; p.order = p.order || 'random'; p.mode = p.mode || 'tutor';
+  listenDefaults();
+  const all = chStats(null);
+  const flagged = Object.keys(S.flags).length;
+  const avail = poolIds().length;
+  let h = '<div class="wrap">';
+  h += '<h1>Board Review</h1><div class="sub">' + Q.length + ' questions · ' + CH.length + ' chapters · reading and listening share one progress record</div>';
+  h += '<div class="stats" style="margin-top:16px">';
+  h += '<div class="stat"><b>' + all.ans + '</b><span>of ' + all.tot + ' answered</span></div>';
+  h += '<div class="stat"><b>' + (all.ans ? pct(all.cor, all.ans) + '%' : '—') + '</b><span>correct (last try)</span></div>';
+  h += '<div class="stat"><b>' + flagged + '</b><span>flagged</span></div>';
+  h += '</div>';
+  { let a = 0, c = 0, t = 0; for (const q of Q) if (hyOf(q.id)){ t++; const x = S.hist[q.id]; if (x){ a++; if (x.c) c++; } }
+    h += '<div class="hyline">★ High-yield: ' + a + ' of ' + t + ' answered' + (a ? ' · ' + pct(c, a) + '% correct' : '') + '</div>'; }
+  const s = S.session;
+  if (s && !s.done){
+    const answered = s.ids.filter(id => s.picks[id]).length;
+    const pp = s.part ? PARTS.find(x => x.key === s.part) : null;
+    h += '<div class="card resume" style="margin-top:14px"><div style="flex:1"><b>Resume ' + (pp ? (pp.hy ? '★ ' : '') + 'Ch ' + pp.ch + ' · Part ' + pp.n : (s.mode === 'exam' ? 'exam' : 'tutor') + ' session') + '</b><div class="sub">' + answered + ' of ' + s.ids.length + ' answered · question ' + (s.idx + 1) + '</div></div>' + (pp ? '<button class="btn primary" data-part="' + pp.key + '">🎧 Resume</button>' : '<button class="btn primary" data-act="resume">Resume</button>') + '</div>';
+  } else if (s && s.done){
+    h += '<div class="card resume" style="margin-top:14px"><div style="flex:1"><b>Last session results</b><div class="sub">' + s.ids.length + ' questions · ' + s.mode + ' mode</div></div><button class="btn" data-act="results">View</button></div>';
+  }
+
+  h += '<h2>Listen hands-free</h2>' + continueCard() + '<div class="card"><div class="row"><div style="flex:1"><b>Audio parts</b><div class="sub">' + PARTS_ALL.length + ' parts of about ' + PER + ' questions by chapter, or ' + PARTS_HY.length + ' high-yield parts. Picks up where you stopped.</div></div><button class="btn primary" data-act="parts">Open</button></div><div class="note">Or press <b>🎧 Listen</b> at the top of any question to hear that set read aloud.</div></div>';
+  h += '<h2>New session</h2><div class="card">';
+  h += '<div class="row"><b style="font-size:15px">Chapters</b><span class="spacer"></span><button class="btn ghost small" data-act="chall">All</button><button class="btn ghost small" data-act="chnone">None</button></div>';
+  h += '<div class="chlist" style="margin-top:6px">';
+  for (const c of CH){
+    const st = chStats(c.num);
+    const on = p.chs.includes(c.num);
+    h += '<label class="ch"><input type="checkbox" data-ch="' + c.num + '"' + (on ? ' checked' : '') + '><div class="t"><div class="n">' + c.num + '. ' + esc(c.title) + '</div>';
+    h += '<div class="m">' + st.ans + '/' + st.tot + ' answered' + (st.ans ? ' · ' + pct(st.cor, st.ans) + '% correct' : '') + '</div>';
+    h += '<div class="bar"><i class="c" style="width:' + (100*st.cor/st.tot) + '%"></i><i class="w" style="width:' + (100*(st.ans-st.cor)/st.tot) + '%"></i></div></div></label>';
+  }
+  h += '</div>';
+  h += seg('Focus', 'focus', [['all','All questions'],['hy','★ High-yield only']], p.focus || 'all');
+  if (p.focus === 'hy') h += hyTopicsHTML();
+  h += seg('Questions to include', 'pool', [['all','All'],['unused','Unanswered'],['incorrect','Missed'],['flagged','Flagged']], p.pool);
+  h += seg('How many', 'count', [[10,'10'],[20,'20'],[40,'40'],[0,'All (' + avail + ')']], p.count);
+  h += seg('Order', 'order', [['random','Shuffled'],['seq','In book order']], p.order);
+  h += seg('Mode', 'mode', [['tutor','Tutor'],['exam','Timed exam']], p.mode);
+  h += '<div class="note">' + (p.mode === 'tutor' ? 'Tutor: see the answer and explanation right after each question.' : 'Timed exam: answers and explanations are revealed after you submit.') + '</div>';
+  const n = p.count ? Math.min(p.count, avail) : avail;
+  h += '<button class="btn primary big" data-act="start"' + (n ? '' : ' disabled') + '>' + (n ? 'Start ' + n + ' question' + (n === 1 ? '' : 's') : 'No questions match') + '</button>';
+  h += '</div>';
+
+  h += '<h2>Listening settings</h2>' + listenSettingsHTML();
+  h += '<h2>More</h2><div class="card"><div class="links">';
+  h += '<button class="btn" data-act="browse">Browse &amp; search</button>';
+  h += '<button class="btn" data-act="export">Export progress</button>';
+  h += '<button class="btn" data-act="import">Import progress</button>';
+  h += '<button class="btn" data-act="reset">Reset progress</button>';
+  h += '<button class="btn" data-act="reloadbank">Open a different bank file</button>';
+  h += '</div><div class="note">Progress is saved on this device. Export it now and then to back it up or move it to another device.</div></div>';
+  h += '</div>';
+  return h;
+}
+function hyTopicsHTML(){
+  const p = S.prefs, chs = new Set(p.chs || []), sel = new Set(p.hyTopics || []);
+  const n = {}; for (const q of Q) if (chs.has(q.ch)){ const k = hyOf(q.id); if (k) n[k] = (n[k] || 0) + 1; }
+  const keys = Object.keys(TAGS.hy).filter(k => n[k]).sort((a, b) => n[b] - n[a]);
+  let h = '<details class="settings" style="margin-top:12px"' + (sel.size ? ' open' : '') + '><summary>' + (sel.size ? sel.size + ' high-yield topic' + (sel.size === 1 ? '' : 's') + ' chosen' : 'All high-yield topics') + '</summary><div class="chips">';
+  h += '<button class="chip' + (sel.size ? '' : ' on') + '" data-act="hytall">All topics</button>';
+  for (const k of keys) h += '<button class="chip' + (sel.has(k) ? ' on' : '') + '" data-hyt="' + k + '">' + esc(TAGS.hy[k]) + ' <span>' + n[k] + '</span></button>';
+  return h + '</div></details>';
+}
+function seg(label, key, options, cur){
+  let h = '<div class="field"><label>' + label + '</label><div class="seg">';
+  for (const [v, t] of options) h += '<button data-seg="' + key + '" data-v="' + v + '" class="' + (String(v) === String(cur) ? 'on' : '') + '">' + t + '</button>';
+  return h + '</div></div>';
+}
+function poolIds(){
+  const p = S.prefs, chs = new Set(p.chs || []);
+  const hyt = new Set(p.hyTopics || []);
+  return Q.filter(q => {
+    if (!chs.has(q.ch)) return false;
+    if (p.focus === 'hy'){ const k = hyOf(q.id); if (!k || (hyt.size && !hyt.has(k))) return false; }
+    const h = S.hist[q.id];
+    if (p.pool === 'unused') return !h;
+    if (p.pool === 'incorrect') return h && !h.c;
+    if (p.pool === 'flagged') return !!S.flags[q.id];
+    return true;
+  }).map(q => q.id);
+}
+function startSession(ids, mode, startIdx, part){
+  listenStop();
+  S.session = {mode, ids, idx: startIdx || 0, picks:{}, struck:{}, shown:{}, start: Date.now(), elapsed: 0, resumed: Date.now(), done:false, part: part || null};
+  save(); view = 'quiz'; render(); window.scrollTo(0,0);
+}
+
+// ---------- quiz ----------
+function sessElapsed(){ const s = S.session; return s.elapsed + (s.done ? 0 : (Date.now() - s.resumed) / 1000); }
+function revealed(id){ const s = S.session; return s.done || (s.mode === 'tutor' && !!s.shown[id]); }
+
+function quizHTML(){
+  const s = S.session, id = s.ids[s.idx], q = QBY[id], c = CHBY[q.ch];
+  const rev = revealed(id), pick = s.picks[id], struck = s.struck[id] || [];
+  let h = '<div class="top"><div class="in">';
+  h += '<button class="iconbtn" data-act="home" aria-label="Exit">✕</button>';
+  h += '<span class="pos">' + (s.idx + 1) + ' / ' + s.ids.length + '</span>';
+  if (s.mode === 'exam' && !s.done) h += '<span class="timer" id="timer">' + fmtTime(sessElapsed()) + '</span>';
+  if (s.done) h += '<span class="timer">Review</span>';
+  h += '<span class="spacer"></span>';
+  h += '<button class="iconbtn' + (S.flags[id] ? ' on' : '') + '" data-act="flag">⚑ ' + (S.flags[id] ? 'Flagged' : 'Flag') + '</button>';
+  h += '<button class="iconbtn" data-act="palette" aria-label="All questions">☰</button>';
+  h += '</div>' + listenBarHTML() + '</div><div class="wrap">';
+  h += '<div class="meta">Question ' + q.id + ' · Ch ' + q.ch + ': ' + esc(c.title) + '</div>' + (hyOf(q.id) ? '<div class="hyb">★ High-yield · ' + esc(TAGS.hy[hyOf(q.id)]) + '</div>' : '');
+  if (q.group){
+    const g = G[q.group];
+    h += '<div class="groupbox"><div class="gl">Matching set · questions ' + g.range[0] + '–' + g.range[1] + '</div>' + (g.intro ? '<div>' + rich(g.intro) + '</div>' : '') + figs(g.parts) + (g.credit ? '<div class="credit">' + rich(g.credit) + '</div>' : '') + '</div>';
+  }
+  h += '<div class="stem">';
+  const leadFig = q.parts.length && q.parts[0].img;
+  if (leadFig){
+    let i = 0; let figHtml = '';
+    while (i < q.parts.length && q.parts[i].img){ figHtml += figs([q.parts[i]]); i++; }
+    h += figHtml + (q.credit ? '<div class="credit">' + rich(q.credit) + '</div>' : '');
+    if (q.stem) h += '<p>' + (q.group ? '<b>' + q.id + '.</b> ' : '') + rich(q.stem) + '</p>';
+    h += figs(q.parts.slice(i));
+  } else {
+    if (q.stem) h += '<p>' + (q.group ? '<b>' + q.id + '.</b> ' : '') + rich(q.stem) + '</p>';
+    h += figs(q.parts);
+    if (q.credit) h += '<div class="credit">' + rich(q.credit) + '</div>';
+  }
+  h += '</div><div class="opts">';
+  for (const o of optsFor(q)){
+    let cls = 'opt';
+    if (rev){ cls += ' locked'; if (o.l === q.ans) cls += ' right'; else if (o.l === pick) cls += ' wrong'; }
+    else if (o.l === pick) cls += ' sel';
+    if (!rev && struck.includes(o.l)) cls += ' struck';
+    h += '<div class="' + cls + '"><button class="main" data-pick="' + o.l + '"' + (rev ? ' tabindex="-1"' : '') + '><span class="L">' + o.l + '</span><span class="tx">' + (o.t ? rich(o.t) : '<span style="color:var(--muted)">Option ' + o.l + (q.parts.some(p=>p.img) || q.group ? ' (see figure)' : '') + '</span>') + '</span></button>';
+    if (!rev) h += '<button class="x" data-strike="' + o.l + '" aria-label="Cross out ' + o.l + '" title="Cross out">' + (struck.includes(o.l) ? '↺' : '✕') + '</button>';
+    h += '</div>';
+  }
+  h += '</div>';
+  if (!rev && s.mode === 'tutor' && pick) h += '<button class="btn primary big" data-act="check">Check answer</button>';
+  if (rev){
+    if (pick){
+      const ok = pick === q.ans;
+      h += '<div class="verdict ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct — ' + q.ans : 'Incorrect — you chose ' + pick + ', answer is ' + q.ans) + histLine(id) + '</div>';
+    } else {
+      h += '<div class="verdict bad">Not answered — answer is ' + q.ans + '</div>';
+    }
+    h += '<div class="exp"><h3>Explanation</h3>' + expHTML(q) + '</div>';
+  }
+  h += '<div class="note kbd">Keys: A–E or 1–5 to choose · Enter to check / next · ← → to move · F to flag</div>';
+  h += '</div>';
+  // bottom bar
+  const last = s.idx === s.ids.length - 1;
+  h += '<div class="bottom"><div class="in">';
+  h += '<button class="btn narrow" data-act="prev"' + (s.idx === 0 ? ' disabled' : '') + '>‹ Prev</button>';
+  if (s.mode === 'exam' && !s.done){
+    h += last ? '<button class="btn primary" data-act="submit">Submit exam</button>' : '<button class="btn primary" data-act="next">Next ›</button>';
+  } else if (s.done){
+    h += last ? '<button class="btn primary" data-act="results">Results</button>' : '<button class="btn primary" data-act="next">Next ›</button>';
+  } else {
+    if (last) h += '<button class="btn primary" data-act="finish">Finish</button>';
+    else h += '<button class="btn primary" data-act="next">' + (rev ? 'Next ›' : 'Skip ›') + '</button>';
+  }
+  h += '</div></div>';
+  return h;
+}
+function histLine(id){
+  const h = S.hist[id];
+  if (!h || h.n < 2) return '';
+  return '<div class="h">Answered ' + h.n + ' times · ' + h.k + ' correct</div>';
+}
+function expParts(parts){
+  let h = '';
+  for (const p of parts){
+    if (p.img){ if (IMGS[p.img]) h += '<div class="fig"><img data-zoom="1" alt="Figure" src="' + IMGS[p.img] + '" style="width:' + Math.min(100, Math.max(30, p.w/4.6)) + '%"></div>'; }
+    else if (p.t && p.t.trim()) h += '<p class="' + (p.k || 'p') + '">' + rich(p.t) + '</p>';
+  }
+  return h;
+}
+function expLen(parts){ return parts.reduce((a, p) => a + (p.t ? p.t.length : 0) + (p.img ? 300 : 0), 0); }
+function expHTML(q){
+  let h = expParts(q.exp);
+  if (q.group){
+    const g = G[q.group];
+    if (g.gexp !== q.id && expLen(q.exp) < 260){
+      const src = QBY[g.gexp];
+      h += '<div class="shared"><h3>Explanation for questions ' + g.range[0] + '–' + g.range[1] + '</h3>' + expParts(src.exp) + '</div>';
+    }
+  }
+  return h || '<p class="s">No explanation in the book for this item.</p>';
+}
+function record(id, pick){
+  const q = QBY[id], ok = pick === q.ans;
+  const h = S.hist[id] || {n:0, k:0};
+  h.n++; if (ok) h.k++; h.a = pick; h.c = ok; h.t = Date.now();
+  S.hist[id] = h;
+}
+function pickOpt(l){
+  const s = S.session, id = s.ids[s.idx];
+  if (revealed(id)) return;
+  if (!optsFor(QBY[id]).some(o => o.l === l)) return;
+  s.picks[id] = l;
+  if (s.struck[id]) s.struck[id] = s.struck[id].filter(x => x !== l);
+  if (s.mode === 'tutor'){ s.shown[id] = true; record(id, l); }
+  if (s.part && s.mode === 'tutor') markPlace(true);
+  save(); render();
+  if (s.mode === 'tutor'){ const v = $('.verdict'); if (v) v.scrollIntoView({behavior:'smooth', block:'center'}); }
+  if (L.on && s.mode === 'tutor') readReveal(l);
+}
+function go(delta){
+  const s = S.session; const n = s.idx + delta;
+  if (n < 0 || n >= s.ids.length) return;
+  s.idx = n; if (s.part) markPlace(false); save(); render(); window.scrollTo(0,0);
+  if (L.on) playCurrent();
+}
+function finishSession(){
+  const s = S.session;
+  if (s.mode === 'exam' && !s.done){
+    for (const id of s.ids) if (s.picks[id]) record(id, s.picks[id]);
+  }
+  s.elapsed = sessElapsed(); s.done = true; s.idx = 0;
+  if (s.part){
+    const ans = s.ids.filter(id => s.picks[id]), now = Date.now();
+    S.parts[s.part] = {c: ans.filter(id => s.picks[id] === QBY[id].ans).length, a: ans.length, n: s.ids.length, t: now};
+    S.resume[s.part] = {done:true, t:now}; S.last = {key:s.part, done:true, t:now};
+  }
+  const wasListening = L.on; listenStop();
+  save(); view = 'results'; render(); window.scrollTo(0,0);
+  if (wasListening){ const a = s.ids.filter(id => s.picks[id]); const c = a.filter(id => s.picks[id] === QBY[id].ans).length; Speaker.say(['Finished. You got ' + c + ' of ' + a.length + ' right.']).catch(() => {}); }
+}
+function paletteHTML(){
+  const s = S.session;
+  let h = '<div class="sheet" data-act="closesheet"><div class="panel" data-stop="1"><div class="row"><b>Questions</b><span class="spacer"></span><button class="btn small" data-act="closesheet">Close</button></div>';
+  h += '<div class="legend">' + (revealedMode() ? '<span><i style="background:var(--ok)"></i>Correct</span><span><i style="background:var(--bad)"></i>Incorrect</span>' : '<span><i style="background:var(--accent)"></i>Answered</span>') + '<span><i style="background:var(--flag);border-radius:50%"></i>Flagged</span></div>';
+  h += '<div class="pal">';
+  s.ids.forEach((id, i) => {
+    let cls = '';
+    const pk = s.picks[id];
+    if (revealed(id)) cls = pk ? (pk === QBY[id].ans ? 'c' : 'w') : 'w';
+    else if (pk) cls = 'ans';
+    if (i === s.idx) cls += ' cur';
+    if (S.flags[id]) cls += ' f';
+    h += '<button class="' + cls + '" data-goto="' + i + '">' + (i + 1) + '</button>';
+  });
+  h += '</div>';
+  if (s.mode === 'exam' && !s.done) h += '<button class="btn primary big" data-act="submit">Submit exam</button>';
+  else if (!s.done) h += '<button class="btn big" data-act="finish">End session &amp; see results</button>';
+  return h + '</div></div>';
+}
+function revealedMode(){ const s = S.session; return s.done || s.mode === 'tutor'; }
+
+// ---------- results ----------
+function resultsHTML(){
+  const s = S.session;
+  const ans = s.ids.filter(id => s.picks[id]);
+  const cor = ans.filter(id => s.picks[id] === QBY[id].ans);
+  const scoreBase = s.mode === 'exam' ? s.ids.length : ans.length;
+  const p = pct(cor.length, scoreBase);
+  let h = '<div class="wrap"><div class="row"><button class="btn ghost" data-act="home" style="padding-left:0">‹ Home</button></div>';
+  h += '<h1>Session results</h1><div class="sub">' + (s.mode === 'exam' ? 'Timed exam' : 'Tutor') + ' · ' + s.ids.length + ' questions · ' + fmtTime(s.elapsed) + (ans.length ? ' (' + Math.round(s.elapsed / Math.max(1, ans.length)) + ' s per answered question)' : '') + '</div>';
+  h += '<div class="card score" style="margin-top:14px"><div class="ring" style="--p:' + p + '"><b>' + p + '%</b></div><div><div style="font-size:18px;font-weight:650">' + cor.length + ' correct of ' + scoreBase + '</div><div class="sub">' + (ans.length - cor.length) + ' incorrect' + (s.ids.length - ans.length ? ' · ' + (s.ids.length - ans.length) + ' unanswered' : '') + '</div></div></div>';
+  // per chapter
+  const byCh = {};
+  for (const id of s.ids){ const q = QBY[id]; const b = byCh[q.ch] = byCh[q.ch] || {t:0, c:0}; b.t++; if (s.picks[id] === q.ans) b.c++; }
+  const chs = Object.keys(byCh).map(Number).sort((a,b)=>a-b);
+  if (chs.length > 1){
+    h += '<h2>By chapter</h2><div class="card chlist">';
+    for (const n of chs){ const b = byCh[n]; h += '<div class="ch" style="cursor:default"><div class="t"><div class="n">' + n + '. ' + esc(CHBY[n].title) + '</div><div class="m">' + b.c + '/' + b.t + ' correct · ' + pct(b.c, b.t) + '%</div><div class="bar"><i class="c" style="width:' + (100*b.c/b.t) + '%"></i><i class="w" style="width:' + (100*(b.t-b.c)/b.t) + '%"></i></div></div></div>'; }
+    h += '</div>';
+  }
+  const wrongIds = s.ids.filter(id => s.picks[id] !== QBY[id].ans);
+  h += '<div class="links" style="margin-top:16px">';
+  const nxp = s.part ? nextPart(PARTS.find(p => p.key === s.part)) : null;
+  if (nxp) h += '<button class="btn primary" data-part="' + nxp.key + '">🎧 Next: ' + (nxp.hy ? '★ ' : '') + 'Ch ' + nxp.ch + ' Part ' + nxp.n + '</button>';
+  h += '<button class="btn' + (nxp ? '' : ' primary') + '" data-act="reviewall">Review all</button>';
+  if (wrongIds.length) h += '<button class="btn" data-act="retrywrong">Retry ' + wrongIds.length + ' missed</button>';
+  h += '</div>';
+  h += '<h2>Questions</h2><div class="card qlist">';
+  s.ids.forEach((id, i) => {
+    const q = QBY[id], pk = s.picks[id];
+    h += '<button class="qi" data-review="' + i + '"><span class="dot ' + (pk ? (pk === q.ans ? 'c' : 'w') : '') + '"></span><span class="num">#' + id + '</span><span class="sn">' + esc(snippet(q)) + '</span></button>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
+// ---------- browse ----------
+function browseIds(){
+  const term = browseState.q.trim().toLowerCase();
+  const num = /^#?\d+$/.test(term) ? parseInt(term.replace('#',''), 10) : null;
+  return Q.filter(q => {
+    if (browseState.ch !== 'all' && q.ch !== Number(browseState.ch)) return false;
+    const h = S.hist[q.id];
+    if (browseState.filter === 'incorrect' && !(h && !h.c)) return false;
+    if (browseState.filter === 'flagged' && !S.flags[q.id]) return false;
+    if (browseState.filter === 'hy' && !hyOf(q.id)) return false;
+    if (browseState.topic && hyOf(q.id) !== browseState.topic) return false;
+    if (browseState.filter === 'unused' && h) return false;
+    if (!term) return true;
+    if (num != null) return q.id === num;
+    const hay = (q.stem + ' ' + q.parts.map(p => p.t || '').join(' ') + ' ' + optsFor(q).map(o => o.t).join(' ') + (q.group ? ' ' + G[q.group].intro : '')).toLowerCase();
+    return term.split(/\s+/).every(w => hay.includes(w));
+  }).map(q => q.id);
+}
+function browseHTML(){
+  let h = '<div class="wrap"><div class="row"><button class="btn ghost" data-act="home" style="padding-left:0">‹ Home</button></div><h1>Browse &amp; search</h1>';
+  h += '<input class="search" id="bq" type="search" placeholder="Search words, or a question number like 212" value="' + esc(browseState.q) + '" autocomplete="off">';
+  h += '<div class="row" style="margin-top:10px;gap:8px"><select class="sel" id="bch"><option value="all">All chapters</option>' + CH.map(c => '<option value="' + c.num + '"' + (String(browseState.ch) === String(c.num) ? ' selected' : '') + '>' + c.num + '. ' + esc(c.title) + '</option>').join('') + '</select>';
+  h += '<select class="sel" id="bf" style="max-width:150px">' + [['all','All'],['hy','★ High-yield'],['unused','Unanswered'],['incorrect','Missed'],['flagged','Flagged']].map(([v,t]) => '<option value="' + v + '"' + (browseState.filter === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div>';
+  h += '<select class="sel" id="bt" style="margin-top:8px"><option value="">Any topic</option>' + Object.keys(TAGS.hy).map(k => '<option value="' + k + '"' + (browseState.topic === k ? ' selected' : '') + '>★ ' + esc(TAGS.hy[k]) + '</option>').join('') + '</select>';
+  h += '<div id="blist">' + browseListHTML() + '</div></div>';
+  return h;
+}
+function browseListHTML(){
+  const ids = browseIds();
+  let h = '<div class="row" style="margin:14px 0 8px"><span class="sub">' + ids.length + ' question' + (ids.length === 1 ? '' : 's') + '</span><span class="spacer"></span>' + (ids.length ? '<button class="btn small primary" data-act="browsestart">Practice these (tutor)</button>' : '') + '</div>';
+  if (!ids.length) return h;
+  h += '<div class="card qlist">';
+  const shown = ids.slice(0, 300);
+  shown.forEach((id, i) => {
+    const q = QBY[id], hs = S.hist[id];
+    h += '<button class="qi" data-bopen="' + i + '"><span class="dot ' + (hs ? (hs.c ? 'c' : 'w') : '') + '"></span><span class="num">#' + id + (hyOf(id) ? ' <span style="color:var(--flag)">★</span>' : '') + (S.flags[id] ? ' <span style="color:var(--flag)">⚑</span>' : '') + '</span><span class="sn">' + esc(snippet(q)) + '</span></button>';
+  });
+  h += '</div>';
+  if (ids.length > shown.length) h += '<div class="note">Showing the first ' + shown.length + '. Narrow the search to see more.</div>';
+  return h;
+}
+
+// ---------- events ----------
+function bind(){
+  const app = $('#app');
+  app.onclick = e => {
+    const t = e.target.closest('[data-act],[data-seg],[data-hyt],[data-lp],[data-part],[data-restart],[data-pick],[data-strike],[data-goto],[data-review],[data-bopen],[data-zoom],#lmic');
+    if (!t) return;
+    if (t.id === 'lmic'){ micTap(); return; }
+    if (t.dataset.hyt){ const a = new Set(S.prefs.hyTopics || []); a.has(t.dataset.hyt) ? a.delete(t.dataset.hyt) : a.add(t.dataset.hyt); S.prefs.hyTopics = [...a]; save(); render(); return; }
+    if (t.dataset.lp){ const k = t.dataset.lp; let v = t.dataset.v; if (k === 'lpause' || k === 'lrate') v = Number(v); if (['lauto', 'lmic', 'lskip', 'lnext', 'partsHY'].includes(k)) v = v === 'true'; S.prefs[k] = v; save(); render(); return; }
+    if (t.dataset.part){ openPart(t.dataset.part, false); return; }
+    if (t.dataset.restart){ openPart(t.dataset.restart, true); return; }
+    if (t.dataset.zoom){ zoom(t.src); return; }
+    if (t.dataset.seg){ S.prefs[t.dataset.seg] = t.dataset.seg === 'count' ? Number(t.dataset.v) : t.dataset.v; save(); render(); return; }
+    if (t.dataset.pick && L.on && !revealed(S.session.ids[S.session.idx])){ voiceAnswer(t.dataset.pick); return; }
+    if (t.dataset.pick){ const s = S.session; if (s.mode === 'tutor'){ const id = s.ids[s.idx]; if (!revealed(id)){ s.picks[id] = t.dataset.pick; if (s.struck[id]) s.struck[id] = s.struck[id].filter(x => x !== t.dataset.pick); save(); render(); } } else pickOpt(t.dataset.pick); return; }
+    if (t.dataset.strike){ const s = S.session, id = s.ids[s.idx]; const a = s.struck[id] = s.struck[id] || []; const i = a.indexOf(t.dataset.strike); if (i >= 0) a.splice(i,1); else { a.push(t.dataset.strike); if (s.picks[id] === t.dataset.strike) delete s.picks[id]; } save(); render(); return; }
+    if (t.dataset.goto){ closeSheet(); S.session.idx = Number(t.dataset.goto); if (S.session.part) markPlace(false); save(); render(); window.scrollTo(0,0); if (L.on) playCurrent(); return; }
+    if (t.dataset.review){ S.session.idx = Number(t.dataset.review); save(); view = 'quiz'; render(); window.scrollTo(0,0); return; }
+    if (t.dataset.bopen){ if (!okToReplace()) return; const ids = browseIds().slice(0, 300); startSession(ids, 'tutor', Number(t.dataset.bopen)); return; }
+    act(t.dataset.act);
+  };
+  app.onchange = e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.ch){
+      const n = Number(t.dataset.ch), a = new Set(S.prefs.chs || []);
+      t.checked ? a.add(n) : a.delete(n); S.prefs.chs = [...a].sort((x,y)=>x-y); save(); render(); return;
+    }
+    if (t.id === 'bankFile') return;
+    if (t.id === 'bch'){ browseState.ch = t.value; $('#blist').innerHTML = browseListHTML(); }
+    if (t.id === 'bf'){ browseState.filter = t.value; $('#blist').innerHTML = browseListHTML(); }
+    if (t.id === 'bt'){ browseState.topic = t.value; $('#blist').innerHTML = browseListHTML(); }
+  };
+  const bq = $('#bq');
+  if (bq){ bq.oninput = () => { browseState.q = bq.value; $('#blist').innerHTML = browseListHTML(); }; }
+}
+function act(a){
+  const s = S.session;
+  switch (a){
+    case 'chall': S.prefs.chs = CH.map(c => c.num); save(); render(); break;
+    case 'chnone': S.prefs.chs = []; save(); render(); break;
+    case 'start': {
+      let ids = poolIds();
+      if (S.prefs.order === 'random') shuffle(ids);
+      if (S.prefs.count) ids = ids.slice(0, S.prefs.count);
+      if (S.prefs.order !== 'random') ids.sort((a,b)=>a-b);
+      if (!ids.length) return;
+      if (!okToReplace()) return;
+      startSession(ids, S.prefs.mode);
+      break;
+    }
+    case 'resume': s.resumed = Date.now(); save(); view = 'quiz'; render(); break;
+    case 'results': listenStop(); view = 'results'; render(); window.scrollTo(0,0); break;
+    case 'home':
+      listenStop();
+      if (view === 'quiz' && s && !s.done){ s.elapsed = sessElapsed(); s.resumed = Date.now(); save(); }
+      view = 'home'; render(); window.scrollTo(0,0); break;
+    case 'parts': view = 'parts'; render(); window.scrollTo(0,0); break;
+    case 'hytall': S.prefs.hyTopics = []; save(); render(); break;
+    case 'listen': listenStart(); break;
+    case 'lstop': listenStop(); render(); break;
+    case 'lpause': listenPause(); break;
+    case 'lrepeat': listenRepeat(); break;
+    case 'lskip': listenSkip(); break;
+    case 'openbank': $('#bankFile').click(); break;
+    case 'reloadbank': $('#bankFile').click(); break;
+    case 'flag': { const id = s.ids[s.idx]; if (S.flags[id]) delete S.flags[id]; else S.flags[id] = 1; save(); render(); break; }
+    case 'palette': document.body.insertAdjacentHTML('beforeend', paletteHTML()); bindSheet(); break;
+    case 'closesheet': closeSheet(); break;
+    case 'check': { const id = s.ids[s.idx]; if (s.picks[id]) pickOpt(s.picks[id]); break; }
+    case 'next': go(1); break;
+    case 'prev': go(-1); break;
+    case 'finish': closeSheet(); finishSession(); break;
+    case 'submit': {
+      closeSheet();
+      const un = s.ids.filter(id => !s.picks[id]).length;
+      if (!confirm(un ? 'Submit with ' + un + ' unanswered question' + (un === 1 ? '' : 's') + '?' : 'Submit exam?')) return;
+      finishSession(); break;
+    }
+    case 'reviewall': s.idx = 0; save(); view = 'quiz'; render(); window.scrollTo(0,0); break;
+    case 'retrywrong': { const ids = s.ids.filter(id => s.picks[id] !== QBY[id].ans); startSession(ids, s.mode); break; }
+    case 'resumelisten': s.resumed = Date.now(); save(); view = 'quiz'; render(); listenStart(); break;
+    case 'browse': view = 'browse'; render(); window.scrollTo(0,0); break;
+    case 'browsestart': if (okToReplace()) startSession(browseIds(), 'tutor', 0); break;
+    case 'export': exportProgress(); break;
+    case 'import': $('#importFile').click(); break;
+    case 'reset':
+      if (confirm('Erase all answers, flags, parts and sessions saved on this device?')){ listenStop(); S = {hist:{}, flags:{}, prefs:S.prefs, session:null, parts:{}, resume:{}, last:null}; save(); render(); toast('Progress reset'); }
+      break;
+  }
+}
+function bindSheet(){
+  const sh = document.querySelector('.sheet');
+  sh.onclick = e => {
+    if (e.target === sh){ closeSheet(); return; }
+    const t = e.target.closest('[data-goto],[data-act]');
+    if (!t) return;
+    if (t.dataset.goto){ closeSheet(); S.session.idx = Number(t.dataset.goto); save(); render(); window.scrollTo(0,0); return; }
+    act(t.dataset.act);
+  };
+}
+function okToReplace(){
+  const s = S.session;
+  if (!s || s.done || !Object.keys(s.picks).length) return true;
+  return confirm('Start a new session? Your unfinished session will be closed (answers already checked stay saved).');
+}
+function closeSheet(){ document.querySelectorAll('.sheet').forEach(x => x.remove()); }
+function zoom(src){
+  const z = document.createElement('div'); z.className = 'zoom';
+  z.innerHTML = '<button class="close">Close</button><img alt="Figure" src="' + src + '">';
+  z.onclick = e => { if (e.target.tagName !== 'IMG') z.remove(); };
+  document.body.appendChild(z);
+}
+function exportProgress(){
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const blob = new Blob([JSON.stringify({app:'board-review', v:2, exported:Date.now(), hist:S.hist, flags:S.flags, parts:S.parts, resume:S.resume, last:S.last})], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'board-review-progress-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('#importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      let d = JSON.parse(r.result);
+      if (d && d.app === 'board-review-audio' && d.progress) d = d.progress;   // backup from the audio-only app
+      if (!d || !d.hist) throw new Error('bad');
+      mergeIn(d);
+      save(); render(); toast('Progress imported');
+    } catch(err){ alert('That file is not a progress export from this question bank.'); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape'){ closeSheet(); document.querySelectorAll('.zoom').forEach(z => z.remove()); return; }
+  if (view !== 'quiz' || !S.session || document.querySelector('.sheet,.zoom')) return;
+  const s = S.session, id = s.ids[s.idx], k = e.key.toLowerCase();
+  const letters = optsFor(QBY[id]).map(o => o.l);
+  let L = null;
+  if (/^[a-f]$/.test(k)) L = k.toUpperCase();
+  else if (/^[1-6]$/.test(k)) L = String.fromCharCode(64 + Number(k));
+  if (L && letters.includes(L)){
+    if (s.mode === 'tutor' && !revealed(id)){ s.picks[id] = L; save(); render(); } else pickOpt(L);
+    e.preventDefault(); return;
+  }
+  if (k === 'enter'){
+    if (s.mode === 'tutor' && !revealed(id) && s.picks[id]) pickOpt(s.picks[id]);
+    else if (s.idx < s.ids.length - 1) go(1);
+    else if (s.done) act('results'); else if (s.mode === 'exam') act('submit'); else act('finish');
+    e.preventDefault();
+  }
+  else if (k === 'arrowright' || k === 'n') go(1);
+  else if (k === 'arrowleft' || k === 'p') go(-1);
+  else if (k === 'f') act('flag');
+  else if (k === ' ' && L.on){ e.preventDefault(); listenPause(); }
+});
+document.addEventListener('visibilitychange', () => {
+  const s = S.session;
+  if (!s || s.done || view !== 'quiz') return;
+  if (document.hidden){ s.elapsed = sessElapsed(); s.resumed = Date.now(); s.paused = true; save(); }
+  else if (s.paused){ s.resumed = Date.now(); s.paused = false; save(); }
+});
+// ======================= loading the bank =======================
+function loadHTML(msg){
+  return '<div class="wrap"><h1>Board Review</h1><div class="sub">Your question bank and the audio player in one app, with one progress record.</div>' +
+    '<label class="drop" for="bankFile"><b>Open your question bank file</b><span class="sub">Choose <i>Anesthesia-Review-QBank.html</i> from Downloads. It stays on this device — nothing is uploaded.</span></label>' +
+    (msg ? '<p style="color:var(--bad)">' + esc(msg) + '</p>' : '') +
+    '<div class="note">You only do this once. Progress saved earlier by the audio app at this address carries over.</div></div>';
+}
+$('#bankFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const was = READY;
+  $('#app').innerHTML = '<div class="wrap"><h1>Board Review</h1><div class="sub">Reading ' + esc(f.name) + '…</div></div>';
+  try {
+    const bank = parseBank(await f.text());
+    await idbSet('bank', bank);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(_){}
+    boot(bank); view = 'home'; render(); toast('Question bank loaded');
+  } catch(err){
+    if (was){ render(); toast('That file isn’t the question bank'); }
+    else $('#app').innerHTML = loadHTML('That file isn’t the question bank. Pick Anesthesia-Review-QBank.html.');
+  }
+});
+
+// ======================= listening settings =======================
+function listenDefaults(){
+  const p = S.prefs;
+  if (!p.lstyle) p.lstyle = 'speak'; if (p.lpause == null) p.lpause = 15; if (p.lrate == null) p.lrate = 1;
+  if (p.lauto == null) p.lauto = true; if (p.lmic == null) p.lmic = true; if (p.lskip == null) p.lskip = true; if (p.partsHY == null) p.partsHY = false;
+}
+function lseg(label, key, items){
+  return '<div class="field"><label>' + label + '</label><div class="seg">' + items.map(([v, t]) => '<button data-lp="' + key + '" data-v="' + v + '" class="' + (String(S.prefs[key]) === String(v) ? 'on' : '') + '">' + t + '</button>').join('') + '</div></div>';
+}
+function voiceNote(){
+  if (canListen()) return '🎙 After the choices it listens for your answer — say “B”, “bravo”, or the answer itself. Allow the microphone the first time.';
+  if (IN_CLAUDE) return 'Inside Claude the page can’t use the microphone. Tap your answer instead.';
+  if (LOCAL_FILE) return 'Opened as a saved file, Chrome blocks the microphone. Use the app from its web address to answer out loud.';
+  return 'This browser can’t listen for answers. Tap your answer instead.';
+}
+function listenSettingsHTML(){
+  listenDefaults();
+  const p = S.prefs;
+  let h = '<div class="card">';
+  h += lseg('How you answer', 'lstyle', [['speak', 'Say or tap it'], ['pause', 'Podcast: pause, then answer']]);
+  if (p.lstyle === 'pause') h += lseg('Thinking time', 'lpause', [[10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']]);
+  else if (canListen()) h += lseg('After the choices', 'lmic', [[true, 'Listen for my answer'], [false, 'Wait for a tap']]);
+  h += lseg('Speed', 'lrate', [[0.9, 'Slower'], [1, 'Normal'], [1.15, 'Faster'], [1.3, 'Fastest']]);
+  h += lseg('After the explanation', 'lauto', [[true, 'Go on by itself'], [false, 'Wait for me']]);
+  h += lseg('Questions with figures', 'lskip', [[true, 'Skip when listening'], [false, 'Read them anyway']]);
+  if (p.lstyle === 'speak') h += '<div class="voice">' + voiceNote() + '</div>';
+  return h + '<div class="note">Keep the screen on while it plays.</div></div>';
+}
+
+// ======================= audio parts =======================
+function activeResume(p){ const r = S.resume[p.key]; return r && !r.done && r.i < p.ids.length ? r : null; }
+function markPlace(answered){
+  const s = S.session; if (!s || !s.part) return;
+  const i = answered ? Math.min(s.idx + 1, s.ids.length - 1) : s.idx, now = Date.now();
+  S.resume[s.part] = {i, picks: Object.assign({}, s.picks), t: now};
+  S.last = {key: s.part, i, t: now};
+}
+function continueTarget(){
+  const last = S.last; if (!last) return null;
+  const p = PARTS.find(x => x.key === last.key); if (!p) return null;
+  const rs = activeResume(p);
+  if (rs) return {p, rs, label: 'Pick up where you left off'};
+  const nx = nextPart(p); if (!nx) return null;
+  return {p: nx, rs: activeResume(nx), label: 'Next up'};
+}
+function continueCard(){
+  const c = continueTarget(); if (!c) return '';
+  const sub = c.rs ? 'Question ' + (c.rs.i + 1) + ' of ' + c.p.ids.length + ' (#' + c.p.ids[c.rs.i] + ')' : 'Questions ' + c.p.ids[0] + '–' + c.p.ids[c.p.ids.length - 1];
+  return '<div class="card cont" style="margin-bottom:10px"><div class="t"><div class="sub">' + c.label + '</div><b>' + (c.p.hy ? '★ High-yield · ' : '') + 'Chapter ' + c.p.ch + ' · Part ' + c.p.n + '</b><div class="sub">' + sub + '</div></div><button class="btn primary" data-part="' + c.p.key + '">🎧 ' + (c.rs ? 'Continue' : 'Start') + '</button></div>';
+}
+let openCh = null;
+function partsHTML(){
+  let h = '<div class="wrap"><div class="row"><button class="btn ghost" data-act="home" style="padding-left:0">‹ Home</button></div><h1>Audio parts</h1>';
+  const PL = S.prefs.partsHY ? PARTS_HY : PARTS_ALL;
+  const skipped = Q.length - PARTS_ALL.reduce((a, p) => a + p.ids.length, 0);
+  h += '<div class="sub">About ' + PER + ' questions each. Tap a part to hear it; it resumes where you stopped. ' + skipped + ' questions that need a figure are left out of parts but are in regular sessions.</div><div style="margin-top:14px">' + lseg('Which questions', 'partsHY', [[false, 'All questions'], [true, '★ High-yield only (' + PARTS_HY.reduce((a, p) => a + p.ids.length, 0) + ')']]) + '</div><div style="margin-top:14px">' + continueCard() + '</div>';
+  h += '<details class="settings card" style="margin-bottom:14px"><summary>Listening settings</summary>' + listenSettingsHTML().replace(/^<div class="card">/, '<div>') + '</details>';
+  const cont = continueTarget();
+  const openNum = openCh != null ? openCh : (cont ? cont.p.ch : 1);
+  h += '<div class="card">';
+  for (const ch of CH){
+    const parts = PL.filter(p => p.ch === ch.num);
+    if (!parts.length) continue;
+    const done = parts.filter(p => S.parts[p.key]).length;
+    h += '<details class="chap"' + (openNum === ch.num ? ' open' : '') + ' data-chn="' + ch.num + '"><summary><span class="n">' + ch.num + '</span><span>' + esc(ch.title) + '</span><span class="c">' + done + '/' + parts.length + '</span></summary>';
+    for (const p of parts){
+      const r = S.parts[p.key], rs = activeResume(p);
+      const st = rs ? ' · <span class="done">stopped at question ' + (rs.i + 1) + ' of ' + p.ids.length + '</span>' : r ? ' · <span class="done">' + (r.a ? r.c + '/' + r.a + ' right' : 'listened') + '</span>' : '';
+      h += '<div class="part"><div class="t">Part ' + p.n + '<div class="s">Questions ' + p.ids[0] + '–' + p.ids[p.ids.length - 1] + ' · ' + p.ids.length + ' questions' + st + '</div>' +
+           (rs ? '<button class="linkbtn" data-restart="' + p.key + '">Start this part over</button>' : '') + '</div>' +
+           '<button class="play" data-part="' + p.key + '" aria-label="' + (rs ? 'Resume' : 'Play') + ' part ' + p.n + '">▶</button></div>';
+    }
+    h += '</details>';
+  }
+  return h + '</div></div>';
+}
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.chap') && d.open) openCh = Number(d.dataset.chn); }, true);
+function openPart(key, restart){
+  const p = PARTS.find(x => x.key === key); if (!p) return;
+  openCh = p.ch;
+  const s = S.session;
+  if (!restart && s && s.part === key && !s.done){ s.resumed = Date.now(); save(); view = 'quiz'; render(); window.scrollTo(0, 0); listenStart(); return; }
+  if (!okToReplace()) return;
+  const r = S.resume[key];
+  let idx = 0, picks = {};
+  if (!restart && r && !r.done && r.i < p.ids.length){ idx = r.i; picks = r.picks || {}; }
+  startSession(p.ids.slice(), 'tutor', idx, key);
+  const ss = S.session;
+  for (const [id, l] of Object.entries(picks)) if (ss.ids.includes(Number(id))){ ss.picks[id] = l; ss.shown[id] = true; }
+  markPlace(false); save(); render();
+  listenStart();
+}
+
+// ======================= speaking =======================
+const LOCAL_FILE = /^(file|content):/.test(location.protocol) || window.isSecureContext === false;
+const capP = n => IN_CLAUDE ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+let TTS = null; capP('tts').then(t => { TTS = t; });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function pickVoice(){
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
+    for (const re of [/Natural/i, /Google US English/i, /Premium|Enhanced/i, /Samantha|Ava|Allison/i, /en[-_]US/i]){ const v = vs.find(v => re.test(v.name) || re.test(v.lang)); if (v) return v; }
+    return vs[0] || null;
+  } catch(e){ return null; }
+}
+const Speaker = {
+  speaking: false, gen: 0,
+  async say(lines){
+    lines = lines.filter(Boolean); if (!lines.length) return;
+    const gen = ++this.gen; this.speaking = true; updateBar();
+    try {
+      if (TTS){
+        const merged = [];
+        for (const l of lines) for (const s of Speech.sentences(l)){ const last = merged[merged.length - 1]; if (last && last.length + s.length < 900) merged[merged.length - 1] = last + ' ' + s; else merged.push(s); }
+        await TTS.speak(merged.map(text => ({text, rate: S.prefs.lrate})));
+      } else if (window.speechSynthesis){
+        await sleep(60);
+        for (const l of lines) for (const s of Speech.sentences(l)){ if (gen !== this.gen) throw {code: 'stopped'}; await this.utter(s); }
+      } else throw {code: 'no_voice'};
+    } finally { if (gen === this.gen){ this.speaking = false; updateBar(); } }
+  },
+  utter(text){
+    return new Promise((res, rej) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = S.prefs.lrate || 1; u.lang = 'en-US';
+      const v = pickVoice(); if (v) u.voice = v;
+      u.onend = () => res(); u.onerror = e => rej({code: e.error || 'error'});
+      speechSynthesis.speak(u);
+    });
+  },
+  stop(){ this.gen++; this.speaking = false; try { if (TTS) TTS.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e){} }
+};
+let actx = null;
+function chime(single){
+  try {
+    if (!actx) return;
+    const t0 = actx.currentTime;
+    (single ? [[740, 0]] : [[660, 0], [880, 0.16]]).forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.2, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.4);
+      o.start(t0 + d); o.stop(t0 + d + 0.45);
+    });
+  } catch(e){}
+}
+
+// ======================= hearing =======================
+const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR = {blocked: IN_CLAUDE || LOCAL_FILE, rec: null, tries: 0};
+const canListen = () => !!SRClass && !SR.blocked;
+function listen(){
+  if (!canListen() || !L.on || L.paused) return false;
+  stopListen();
+  const rec = new SRClass();
+  rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  let done = false;
+  rec.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    if (!res.isFinal){ showHeard('Hearing “' + res[0].transcript + '”…'); return; }
+    const alts = []; for (let i = 0; i < res.length; i++) alts.push(res[i].transcript);
+    done = heardAlts(alts);
+  };
+  rec.onerror = e => {
+    if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)){
+      SR.blocked = true; done = true;
+      showHeard('The microphone is blocked for this app. Allow it in Chrome’s site settings, or tap your answer.');
+    }
+  };
+  rec.onend = () => {
+    if (SR.rec !== rec) return;
+    SR.rec = null; updateBar();
+    if (!done && L.on && L.phase === 'await' && !L.paused && SR.tries < 4){ SR.tries++; listen(); }
+    else if (!done && L.on && L.phase === 'await') showHeard('Stopped listening. Tap the green bar to speak, or tap an answer.');
+  };
+  SR.rec = rec;
+  try { rec.start(); } catch(e){ SR.rec = null; return false; }
+  updateBar(); return true;
+}
+function stopListen(){ const r = SR.rec; SR.rec = null; if (r){ try { r.abort(); } catch(e){} } }
+const NATO = {alpha: 'A', alfa: 'A', bravo: 'B', charlie: 'C', delta: 'D', echo: 'E', foxtrot: 'F'};
+const SOUND = {A: ['a', 'ay', 'eh', 'hey', 'ae'], B: ['b', 'be', 'bee', 'bea'], C: ['c', 'see', 'sea', 'si', 'cee'], D: ['d', 'dee', 'de'], E: ['e', 'ee'], F: ['f', 'eff', 'ef']};
+const NUMW = {one: 'A', '1': 'A', two: 'B', '2': 'B', three: 'C', '3': 'C', four: 'D', '4': 'D', five: 'E', '5': 'E', six: 'F', '6': 'F'};
+function parseAnswer(text, opts){
+  const raw = String(text || '').toLowerCase();
+  const w = raw.replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
+  const ok = new Set(opts.map(o => o.l));
+  if (/\b(repeat|again|say that)\b/.test(raw)) return {cmd: 'repeat'};
+  if (/\b(skip|pass|no idea|reveal|show( me)? the answer|give up)\b|don'?t know/.test(raw)) return {cmd: 'skip'};
+  if (/^\s*next\b/.test(raw)) return {cmd: 'next'};
+  if (/^\s*(pause|stop|wait)\b/.test(raw)) return {cmd: 'pause'};
+  for (const x of w) if (NATO[x] && ok.has(NATO[x])) return {L: NATO[x]};
+  const fromWord = x => { if (NUMW[x] && ok.has(NUMW[x])) return NUMW[x]; for (const l of ok) if (SOUND[l] && SOUND[l].includes(x)) return l; return null; };
+  if (w.length <= 3) for (let i = w.length - 1; i >= 0; i--){ const l = fromWord(w[i]); if (l) return {L: l}; }
+  for (let i = 0; i < w.length - 1; i++) if (['option', 'letter', 'answer', 'choice', 'is', 'its', "it's", 'pick', 'choose', 'say'].includes(w[i])){ const l = fromWord(w[i + 1]); if (l) return {L: l}; }
+  const sig = s => new Set(String(s).toLowerCase().replace(/\[\[img:[^\]]+\]\]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 3));
+  const said = sig(raw); let best = null, bs = 0, second = 0;
+  for (const o of opts){ const ow = sig(o.t); if (!ow.size) continue; let hit = 0; ow.forEach(x => { if (said.has(x)) hit++; }); const sc = hit / ow.size; if (sc > bs){ second = bs; bs = sc; best = o.l; } else if (sc > second) second = sc; }
+  if (best && bs >= 0.5 && bs > second) return {L: best};
+  return null;
+}
+function heardAlts(alts){
+  if (!L.on || !S.session) return true;
+  for (const a of alts){ const r = parseAnswer(a, optsFor(cur())); if (r){ onHeard(r, a); return true; } }
+  showHeard(alts[0] ? 'Heard “' + alts[0] + '” — say a letter like “B” or “bravo”.' : '');
+  return false;
+}
+function onHeard(r, text){
+  showHeard('Heard “' + text + '”');
+  if (r.L) return voiceAnswer(r.L);
+  if (r.cmd === 'repeat') return listenRepeat();
+  if (r.cmd === 'skip') return listenSkip();
+  if (r.cmd === 'next'){ if (revealed(cur().id)) advance(); return; }
+  if (r.cmd === 'pause') listenPause();
+}
+function showHeard(t){ const h = document.getElementById('heard'); if (h) h.textContent = t; }
+
+// ======================= the listening loop =======================
+const L = {on: false, phase: 'idle', run: 0, paused: false, replay: null, cur: null, remain: 0, timer: null, wake: null};
+const cur = () => QBY[S.session.ids[S.session.idx]];
+function listenBarHTML(){
+  if (!S.session) return '';
+  if (!L.on) return '<div class="lbar"><button class="lbtn" data-act="listen">🎧 Listen — read this set aloud</button></div>';
+  return '<div class="lbar"><div class="lon" id="lon"><button class="st" id="lmic" style="background:none;padding:0;text-align:left;justify-content:flex-start"><i class="dotlive"></i><span id="lstat"></span></button>' +
+    '<button data-act="lpause" id="lpbtn" aria-label="Pause or resume">⏸</button><button data-act="lrepeat" aria-label="Repeat">↺</button><button data-act="lskip" aria-label="Answer or next">⏭</button><button data-act="lstop" aria-label="Stop listening">✕</button></div><div class="heard" id="heard"></div></div>';
+}
+function updateBar(){
+  const bar = document.getElementById('lon'); if (!bar || !L.on) return;
+  let t = '', cls = 'lon';
+  if (L.paused) t = 'Paused — tap ⏸ to go on';
+  else switch (L.phase){
+    case 'reading': t = 'Reading the question…'; cls += ' speaking'; break;
+    case 'await': if (SR.rec){ t = 'Listening — say your answer'; cls += ' hearing'; } else t = canListen() && S.prefs.lstyle !== 'pause' ? 'Your turn — tap here to speak' : 'Your turn — tap an answer'; break;
+    case 'count': t = Math.max(0, L.remain) + ' s to think…'; break;
+    case 'reveal': t = 'Reading the answer…'; cls += ' speaking'; break;
+    case 'skip': t = 'Skipping a figure question…'; cls += ' speaking'; break;
+    case 'ack': t = 'Answer saved'; break;
+    case 'gap': t = 'Next question…'; break;
+    case 'done': t = 'Tap Next when you’re ready'; break;
+    default: t = 'Listening mode';
+  }
+  bar.className = cls;
+  const st = document.getElementById('lstat'); if (st) st.textContent = t;
+  const pb = document.getElementById('lpbtn'); if (pb) pb.textContent = L.paused ? '▶' : '⏸';
+}
+function questionLines(q){
+  const s = S.session, out = [];
+  const prev = s.idx > 0 ? QBY[s.ids[s.idx - 1]] : null;
+  if (q.group && (!prev || prev.group !== q.group)){
+    const n = s.ids.filter(id => QBY[id] && QBY[id].group === q.group).length;
+    out.push((n > 1 ? 'The next ' + n + ' questions are' : 'This question is') + ' a matching set. Pick the best match for each item. A choice may be used once, more than once, or not at all.');
+  }
+  out.push('Question ' + q.id + '. ' + Speech.clean([q.stem].concat(q.parts.filter(p => p.t).map(p => p.t)).join(' ')));
+  if (Speech.needsFigure(q, G)) out.push('This question has a figure on the screen.');
+  for (const o of optsFor(q)) out.push(o.l + '. ' + (o.t ? Speech.clean(o.t) : 'see the figure') + '.');
+  return out;
+}
+function spokenExp(q){
+  const paras = parts => parts.filter(p => p.t && (p.k || 'p') === 'p').map(p => Speech.clean(p.t)).filter(t => t.replace(/[^A-Za-z]/g, '').length > 3);
+  let out = paras(q.exp);
+  if (q.group){ const g = G[q.group]; if (g.gexp !== q.id && expLen(q.exp) < 260 && QBY[g.gexp]) out = out.concat(paras(QBY[g.gexp].exp)); }
+  return out;
+}
+function revealLines(q, pick){
+  const out = [];
+  if (pick) out.push(pick === q.ans ? 'Correct.' : 'Not quite. You said ' + pick + '.');
+  const opt = optsFor(q).find(o => o.l === q.ans);
+  out.push('The answer is ' + q.ans + (opt && opt.t ? ': ' + Speech.clean(opt.t) : '') + '.');
+  return out.concat(spokenExp(q));
+}
+async function phase(name, lines, after, tries = 0){
+  Speaker.stop(); stopListen(); clearInterval(L.timer);
+  const my = ++L.run;
+  L.phase = name; L.cur = {name, lines, after}; L.replay = null; updateBar();
+  try { await Speaker.say(lines); }
+  catch(e){
+    if (my !== L.run) return;
+    if (e && (e.code === 'rate_limited' || e.code === 'busy') && tries < 3){ await sleep(e.code === 'busy' ? 700 : 2500); if (my === L.run) phase(name, lines, after, tries + 1); return; }
+  }
+  if (my !== L.run) return;
+  if (L.paused){ L.replay = () => after(my); return; }
+  after(my);
+}
+function listenStart(){
+  if (!S.session) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch(e){}
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { L.wake = w; }).catch(() => {}); } catch(e){}
+  if (S.prefs.lstyle !== 'pause' && S.prefs.lmic && canListen() && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({audio: true}).then(st => st.getTracks().forEach(t => t.stop())).catch(() => { SR.blocked = true; showHeard('The microphone is blocked for this app — tap your answer instead.'); });
+  }
+  if (!TTS && window.speechSynthesis){ try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch(e){} }
+  L.on = true; L.paused = false;
+  if (view === 'quiz') render(); else { view = 'quiz'; render(); }
+  playCurrent();
+}
+function listenStop(){
+  if (!L.on) return;
+  L.on = false; L.paused = false; L.replay = null; L.phase = 'idle'; ++L.run;
+  Speaker.stop(); stopListen(); clearInterval(L.timer);
+  try { if (L.wake) L.wake.release(); } catch(e){} L.wake = null;
+}
+function playCurrent(){
+  if (!L.on || !S.session) return;
+  const s = S.session, q = cur();
+  if (!q) return;
+  if (revealed(q.id)) return phase('reveal', questionLines(q).concat(revealLines(q, s.picks[q.id] || null)), afterReveal);
+  if (S.prefs.lskip && Speech.needsFigure(q, G)) return phase('skip', ['Question ' + q.id + ' needs a figure, so I’ll skip it for now.'], () => advance());
+  phase('reading', questionLines(q), my => {
+    if (s.mode === 'tutor' && S.prefs.lstyle === 'pause') return countdown(my);
+    L.phase = 'await'; updateBar();
+    if (S.prefs.lstyle !== 'pause' && S.prefs.lmic && canListen()){ SR.tries = 0; chime(true); setTimeout(() => { if (my === L.run && L.phase === 'await' && L.on) listen(); }, 350); }
+  });
+}
+function countdown(my){
+  L.phase = 'count'; L.remain = S.prefs.lpause || 15; updateBar();
+  clearInterval(L.timer);
+  L.timer = setInterval(() => {
+    if (my !== L.run){ clearInterval(L.timer); return; }
+    if (L.paused) return;
+    L.remain--; updateBar();
+    if (L.remain <= 0){ clearInterval(L.timer); chime(); setTimeout(() => { if (my === L.run) showAnswer(); }, 600); }
+  }, 1000);
+}
+function showAnswer(){
+  const s = S.session, q = cur();
+  if (s.mode === 'tutor' && !revealed(q.id)){ s.shown[q.id] = true; if (s.part) markPlace(true); save(); render(); }
+  phase('reveal', revealLines(q, s.picks[q.id] && revealed(q.id) ? s.picks[q.id] : null), afterReveal);
+}
+function afterReveal(my){
+  if (S.prefs.lauto){
+    L.phase = 'gap'; updateBar();
+    setTimeout(() => { if (my !== L.run) return; if (L.paused) L.replay = () => advance(); else advance(); }, 1400);
+  } else { L.phase = 'done'; updateBar(); }
+}
+function voiceAnswer(letter){
+  const s = S.session, q = cur();
+  if (!s || revealed(q.id) || !optsFor(q).some(o => o.l === letter)) return;
+  stopListen(); clearInterval(L.timer);
+  if (s.mode === 'exam'){
+    s.picks[q.id] = letter; save(); render();
+    return phase('ack', ['Got it: ' + letter + '.'], () => advance());
+  }
+  pickOpt(letter);   // checks it, saves it, and reads the answer while listening
+}
+function readReveal(pick){ const q = cur(); phase('reveal', revealLines(q, pick), afterReveal); }
+function advance(){
+  const s = S.session; if (!s || !L.on) return;
+  if (s.idx < s.ids.length - 1) go(1);
+  else if (!s.done) finishSession();
+  else { listenStop(); view = 'results'; render(); }
+}
+function listenPause(){
+  if (!L.on) return;
+  if (!L.paused){
+    L.paused = true; stopListen();
+    if (['reading', 'reveal', 'skip', 'ack'].includes(L.phase) && L.cur){ const c = L.cur; ++L.run; Speaker.stop(); L.replay = () => phase(c.name, c.lines, c.after); }
+  } else {
+    L.paused = false;
+    const f = L.replay; L.replay = null;
+    if (f) f();
+    else if (L.phase === 'await' && S.prefs.lmic && canListen()){ SR.tries = 0; listen(); }
+  }
+  updateBar();
+}
+function listenRepeat(){
+  if (!L.on) return;
+  L.paused = false;
+  const q = cur();
+  if (revealed(q.id)) phase('reveal', revealLines(q, S.session.picks[q.id] || null), afterReveal);
+  else playCurrent();
+}
+function listenSkip(){
+  if (!L.on) return;
+  L.paused = false;
+  const s = S.session, q = cur();
+  if (s.mode === 'exam' || revealed(q.id) || ['skip', 'gap', 'done'].includes(L.phase)) return advance();
+  showAnswer();
+}
+function micTap(){
+  if (!L.on) return;
+  if (SR.rec){ stopListen(); updateBar(); return; }
+  if (!canListen()){ showHeard(voiceNote()); return; }
+  if (revealed(cur().id)) return;
+  if (L.phase === 'reading' || L.phase === 'count'){ ++L.run; Speaker.stop(); clearInterval(L.timer); L.phase = 'await'; }
+  L.paused = false; SR.tries = 0; listen();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && L.on && !L.paused) listenPause(); });
+
+if (S.session && !S.session.done) S.session.resumed = Date.now();
+render();
+(async () => {
+  const bank = await idbGet('bank');
+  if (bank && bank.questions){ boot(bank); render(); }
+})();
+})();
+</script>
+</body>
+</html>
